@@ -1,0 +1,11 @@
+{
+  "name": "Nuolaidų piniginė",
+  "short_name": "Nuolaidos",
+  "lang": "lt",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffd60a",
+  "theme_color": "#ffd60a",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+}
