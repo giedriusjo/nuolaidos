@@ -70,7 +70,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 <div id="shopsL"><h2>Parduotuvių akcijos</h2><div id="links"></div><button id="addS" style="margin-top:14px">Pridėti parduotuvės nuorodą</button></div>
 </section>
 <style>footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}</style>
-<footer><p class="mut" style="margin-top:0">Duomenys saugomi tik šiame įrenginyje. Atsarginėje kopijoje matomi kortelių numeriai ir nuotraukos, todėl laikyk ją saugiai.</p><div class="row"><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
+<footer><p class="mut" style="margin-top:0">Duomenys saugomi tik šiame įrenginyje. Atsarginėje kopijoje matomi kortelių numeriai ir nuotraukos, todėl laikyk ją saugiai. Versija 6.</p><div class="row"><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label input,label select,label textarea{margin-top:4px;font-weight:400}
@@ -102,12 +102,13 @@ dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;
 <style>
 #cam{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;background:#000;color:#fff;overflow:hidden}
 #vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#fr{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(90vw,calc(58dvh*1.586));aspect-ratio:1.586;border:3px solid #dcf59a;border-radius:16px;box-shadow:0 0 0 200vmax #000a}
+#cam img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#cam.crop{touch-action:none}#fr{pointer-events:none;position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(90vw,calc(58dvh*1.586));aspect-ratio:1.586;border:3px solid #dcf59a;border-radius:16px;box-shadow:0 0 0 200vmax #000a}
 #fr.v{width:min(76vw,calc(62dvh/1.586));aspect-ratio:.6305}
 #cam p{position:absolute;inset:calc(18px + env(safe-area-inset-top)) 20px auto;margin:0;text-align:center;font-weight:600}
 #camB{position:absolute;inset:auto 16px calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center}
 #camB button,#camB .file{border:0;color:#fff;background:#0008;margin:0;font-size:15px;min-height:48px;border-radius:8px}
-#camB #snapB{grid-row:span 2;width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #1c6563;outline:3px solid #fff}#camB #snapB:disabled{opacity:.35}
+#camB #snapB{grid-row:span 2;width:76px;height:76px;border-radius:50%;background:#fff;border:6px solid #1c6563;outline:3px solid #fff}#camB #snapB{color:#0d2223;font-weight:700;padding:0}#camB #snapB:disabled{opacity:.35}
 </style>
 <dialog id="cam" aria-label="Kamera"><video id="vid" playsinline muted autoplay></video><div id="fr"></div><p id="camT" role="status"></p>
 <div id="camB"><label class="file"><input type="file" id="gal" accept="image/*">Iš galerijos</label><button type="button" id="snapB" aria-label="Fotografuoti"></button><button type="button" id="rot">Pasukti rėmelį</button><button type="button" data-close>Atšaukti</button><button type="button" id="tor" hidden>Šviesa</button></div></dialog>
@@ -2489,8 +2490,9 @@ function show(id){const c=items.get(id);if(!c)return;cur=id;$('sN').textContent=
  $('show').showModal();navigator.wakeLock?.request('screen').then(l=>{if($('show').open)lock=l;else l.release()}).catch(()=>{});save(id,{...c,used:Date.now()})}
 function cols(){$('cols').innerHTML=COLS.map(([b],i)=>`<button type="button" data-c="${i}" aria-label="Spalva ${i+1}" aria-pressed="${i===color}" style="background:${b}"></button>`).join('')}
 let ph=[null,null],busy=false;
-function drawPh(){$('phs').innerHTML=ph.map((u,n)=>u?`<div><img src="${esc(u)}" alt="${n?'Kita pusė':'Priekis'}"><button type="button" class="x" data-rm="${n}">Pašalinti</button></div>`:`<button type="button" class="shot" id="ph${n}" data-n="${n}">${n?'Fotografuoti kitą pusę':'Fotografuoti kortelę'}</button>`).join('')}
-$('phs').onclick=e=>{const b=e.target.closest('[data-rm]'),c=e.target.closest('[data-n]');if(b){ph[b.dataset.rm]=false;drawPh()}else if(c){const n=+c.dataset.n;openCam('photo',src=>{ph[n]=shrink(src);drawPh();$('cE').textContent=''})}};
+function drawPh(){$('phs').innerHTML=ph.map((u,n)=>u?`<div><img src="${esc(u)}" alt="${n?'Kita pusė':'Priekis'}"><button type="button" class="x" data-cr="${n}">Apkirpti</button><button type="button" class="x" data-rm="${n}">Pašalinti</button></div>`:`<button type="button" class="shot" id="ph${n}" data-n="${n}">${n?'Fotografuoti kitą pusę':'Fotografuoti kortelę'}</button>`).join('')}
+$('phs').onclick=async e=>{const k=e.target.closest('[data-cr]');if(k){const n=+k.dataset.cr,me=ph,i=new Image;i.src=ph[n];try{await i.decode()}catch(x){return}if(me===ph)openCam('photo',src=>{ph[n]=shrink(src);drawPh()},i);return}
+ const b=e.target.closest('[data-rm]'),c=e.target.closest('[data-n]');if(b){ph[b.dataset.rm]=false;drawPh()}else if(c){const n=+c.dataset.n;openCam('photo',src=>{ph[n]=shrink(src);drawPh();$('cE').textContent=''})}};
 function formC(id){editC=id;const c=items.get(id)||{},me=ph=[null,null];drawPh();
  for(const n of[0,1])if(c['p'+n])getPh(id+':'+n).then(u=>{if(me===ph&&u&&ph[n]===null){ph[n]=u;drawPh()}});
  $('hC').textContent=id?'Keisti kortelę':'Nauja kortelė';$('cN').value=c.name||'';$('cV').value=c.num||'';$('cF').value=c.fmt||'';$('cO').value=c.note||'';color=c.color??all('card').length%COLS.length;$('rmC').hidden=!id;$('scMsg').textContent=$('cE').textContent='';cols();$('dC').showModal()}
@@ -2533,19 +2535,32 @@ $('scan').onclick=()=>{$('scMsg').textContent='';openCam('scan',async src=>{$('s
 // Kamera su kortelės formos rėmeliu: išsaugoma tik tai, kas rėmelyje.
 let cam=null;
 const stopCam=c=>c?.stream?.getTracks().forEach(t=>t.stop());
-async function openCam(mode,done){const me=cam={mode,done,stream:null};$('fr').className='';$('snapB').disabled=true;$('tor').hidden=true;$('rot').hidden=false;$('camT').textContent='Jungiu kamerą…';$('cam').showModal();
- try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}});me.stream=st;if(cam!==me)return stopCam(me);
-  const v=$('vid');v.srcObject=st;await v.play();if(cam!==me)return;$('snapB').disabled=false;$('camT').textContent=mode==='scan'?'Įtalpink kortelės pusę su kodu į rėmelį. Kodas nusiskaitys pats.':'Įtalpink kortelę į rėmelį ir fotografuok';
+async function openCam(mode,done,im){const me=cam={mode,done,stream:null};$('cam').className='';$('snapB').textContent='';$('snapB').setAttribute('aria-label','Fotografuoti');$('vid').hidden=false;$('fr').className='';$('snapB').disabled=true;$('tor').hidden=true;$('rot').hidden=false;$('camT').textContent='Jungiu kamerą…';$('cam').showModal();if(im)return crop(me,im);
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}});me.stream=st;if(cam!==me||me.im)return stopCam(me);
+  const v=$('vid');v.srcObject=st;await v.play();if(cam!==me||me.im)return;$('snapB').disabled=false;$('camT').textContent=mode==='scan'?'Įtalpink kortelės pusę su kodu į rėmelį. Kodas nusiskaitys pats.':'Įtalpink kortelę į rėmelį ir fotografuok';
   const t=st.getVideoTracks()[0];$('tor').hidden=!t.getCapabilities?.().torch;me.torch=false;if(mode==='scan')watchCode(me)}
- catch(x){if(cam!==me)return;stopCam(me);$('rot').hidden=true;$('camT').textContent=x?.name==='NotAllowedError'?'Kamera neleidžiama. Leisk ją telefono nustatymuose arba rinkis „Iš galerijos“.':'Kameros atidaryti nepavyko. Rinkis „Iš galerijos“.'}}
-function grab(pad){const v=$('vid'),b=v.getBoundingClientRect(),f=$('fr').getBoundingClientRect(),k=Math.max(b.width/v.videoWidth,b.height/v.videoHeight),ox=(b.width-v.videoWidth*k)/2,oy=(b.height-v.videoHeight*k)/2,p=f.width*pad;
- const x=Math.max(0,(f.left-b.left-p-ox)/k),y=Math.max(0,(f.top-b.top-p-oy)/k),w=Math.min(v.videoWidth-x,(f.width+2*p)/k),h=Math.min(v.videoHeight-y,(f.height+2*p)/k),c=document.createElement('canvas');c.width=Math.round(w);c.height=Math.round(h);c.getContext('2d').drawImage(v,x,y,w,h,0,0,c.width,c.height);return c}
-async function watchCode(me){try{await lib()}catch(x){return}let rot=false;while(cam===me){if($('vid').videoWidth&&!document.hidden){const r=decode(grab(.03),[1000],[rot]);if(r){$('cam').close();gotCode(r);navigator.vibrate?.(60);return}rot=!rot}await new Promise(r=>setTimeout(r,250))}}
-$('snapB').onclick=()=>{const me=cam;if(!me||!$('vid').videoWidth)return;const c=grab(.01);$('cam').close();me.done(c)};
-$('gal').onchange=async e=>{const me=cam,f=e.target.files[0];e.target.value='';if(!f||!me)return;try{const i=await img(f);if(cam!==me)return;$('cam').close();me.done(i)}catch(x){$('camT').textContent='Nuotraukos atidaryti nepavyko. Bandyk JPG arba PNG.'}};
-$('rot').onclick=()=>$('fr').classList.toggle('v');
+ catch(x){if(cam!==me||me.im)return;stopCam(me);$('rot').hidden=true;$('camT').textContent=x?.name==='NotAllowedError'?'Kamera neleidžiama. Leisk ją telefono nustatymuose arba rinkis „Iš galerijos“.':'Kameros atidaryti nepavyko. Rinkis „Iš galerijos“.'}}
+function grab(pad){const f=$('fr').getBoundingClientRect(),v=cam.im||$('vid'),b=v.getBoundingClientRect(),W=v.naturalWidth||v.videoWidth,H=v.naturalHeight||v.videoHeight,k=Math.max(b.width/W,b.height/H),ox=b.left+(b.width-W*k)/2,oy=b.top+(b.height-H*k)/2,p=f.width*pad;
+ const x=Math.max(0,(f.left-p-ox)/k),y=Math.max(0,(f.top-p-oy)/k),w=Math.min(W,(f.right+p-ox)/k)-x,h=Math.min(H,(f.bottom+p-oy)/k)-y,m=Math.min(1,1800/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*m);c.height=Math.round(h*m);c.getContext('2d').drawImage(v,x,y,w,h,0,0,c.width,c.height);return c}
+// Nuotraukos apkirpimas: ją galima tempti ir didinti po tuo pačiu rėmeliu.
+function place(){const c=cam,f=$('fr').getBoundingClientRect(),W=c.im.naturalWidth,H=c.im.naturalHeight,min=Math.max(f.width/W,f.height/H);c.k=Math.min(Math.max(c.k,min),min*8);c.x=Math.min(f.left,Math.max(f.right-W*c.k,c.x));c.y=Math.min(f.top,Math.max(f.bottom-H*c.k,c.y));c.im.style.transform=`translate(${c.x}px,${c.y}px) scale(${c.k})`}
+function zoom(q,px,py){const c=cam,o=c.k,f=$('fr').getBoundingClientRect(),min=Math.max(f.width/c.im.naturalWidth,f.height/c.im.naturalHeight);c.k=Math.min(Math.max(o*q,min),min*8);c.x=px-(px-c.x)*c.k/o;c.y=py-(py-c.y)*c.k/o;place()}
+function crop(me,im){stopCam(me);me.stream=null;me.im?.remove();me.im=im;me.pt=new Map;im.draggable=false;im.alt='';im.style.width=im.naturalWidth+'px';im.style.height=im.naturalHeight+'px';$('vid').hidden=true;$('vid').srcObject=null;$('cam').className='crop';$('fr').className=im.naturalHeight>im.naturalWidth*1.3&&im.naturalWidth/im.naturalHeight>.6&&im.naturalWidth/im.naturalHeight<.66?'v':'';$('cam').prepend(im);
+ const f=$('fr').getBoundingClientRect();me.k=0;me.k=Math.max(f.width/im.naturalWidth,f.height/im.naturalHeight);me.x=f.left+(f.width-im.naturalWidth*me.k)/2;me.y=f.top+(f.height-im.naturalHeight*me.k)/2;place();
+ $('snapB').disabled=false;$('snapB').textContent='Gerai';$('snapB').setAttribute('aria-label','Apkirpti pagal rėmelį');$('rot').hidden=false;$('tor').hidden=true;$('camT').textContent='Tempk ir didink nuotrauką dviem pirštais, kad kortelė užpildytų rėmelį'}
+const CM=$('cam');
+CM.onpointerdown=e=>{if(!cam?.im||e.target.closest('#camB'))return;cam.pt.set(e.pointerId,[e.clientX,e.clientY]);try{CM.setPointerCapture(e.pointerId)}catch(x){}};
+CM.onpointermove=e=>{const c=cam;if(!c?.im||!c.pt.has(e.pointerId))return;const a=[...c.pt.values()],o=c.pt.get(e.pointerId);if(a.length===1){c.x+=e.clientX-o[0];c.y+=e.clientY-o[1];c.pt.set(e.pointerId,[e.clientX,e.clientY]);place()}
+ else{const d=l=>Math.hypot(l[0][0]-l[1][0],l[0][1]-l[1][1]),m=l=>[(l[0][0]+l[1][0])/2,(l[0][1]+l[1][1])/2];const d0=d(a),m0=m(a);c.pt.set(e.pointerId,[e.clientX,e.clientY]);const b=[...c.pt.values()],m1=m(b);c.x+=m1[0]-m0[0];c.y+=m1[1]-m0[1];zoom(d0?d(b)/d0:1,m1[0],m1[1])}};
+CM.onpointerup=CM.onpointercancel=e=>cam?.pt?.delete(e.pointerId);
+CM.addEventListener('wheel',e=>{if(cam?.im){e.preventDefault();zoom(Math.exp(-e.deltaY/400),e.clientX,e.clientY)}},{passive:false});
+addEventListener('resize',()=>{if(cam?.im)place()});
+async function watchCode(me){try{await lib()}catch(x){return}let rot=false;while(cam===me&&!me.im){if($('vid').videoWidth&&!document.hidden){const r=decode(grab(.03),[1000],[rot]);if(r){$('cam').close();gotCode(r);navigator.vibrate?.(60);return}rot=!rot}await new Promise(r=>setTimeout(r,250))}}
+$('snapB').onclick=()=>{const me=cam;if(!me||!(me.im||$('vid').videoWidth))return;const c=grab(.01);$('cam').close();me.done(c)};
+$('gal').onchange=async e=>{const me=cam,f=e.target.files[0];e.target.value='';if(!f||!me)return;try{const i=await img(f);if(cam!==me)return;if(me.mode==='scan'){$('camT').textContent='Skaitau kodą…';await new Promise(r=>setTimeout(r,30));let r=null;try{await lib();r=decode(i,[1600,1000,600],[false,true])}catch(x){}if(cam!==me)return;if(r){$('cam').close();gotCode(r);return}}crop(me,i)}catch(x){$('camT').textContent='Nuotraukos atidaryti nepavyko. Bandyk JPG arba PNG.'}};
+$('rot').onclick=()=>{$('fr').classList.toggle('v');if(cam?.im)place()};
 $('tor').onclick=()=>{const me=cam;me?.stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch:me.torch=!me.torch}]}).catch(()=>{})};
-$('cam').onclose=()=>{stopCam(cam);cam=null;$('vid').srcObject=null};
+$('cam').onclose=()=>{stopCam(cam);cam?.im?.remove();cam=null;$('vid').srcObject=null};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam?.stream)$('cam').close()});
 
 $('addS').onclick=()=>formL(null);
