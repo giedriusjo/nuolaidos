@@ -70,7 +70,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 <div id="shopsL"><h2>Parduotuvių akcijos</h2><div id="links"></div><button id="addS" style="margin-top:14px">Pridėti parduotuvės nuorodą</button></div>
 </section>
 <style>footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}</style>
-<footer><p class="mut" style="margin-top:0">Duomenys saugomi tik šiame įrenginyje. Atsarginėje kopijoje matomi kortelių numeriai ir nuotraukos, todėl laikyk ją saugiai. Versija 6.</p><div class="row"><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
+<footer><p class="mut" style="margin-top:0">Duomenys saugomi tik šiame įrenginyje. Atsarginėje kopijoje matomi kortelių numeriai ir nuotraukos, todėl laikyk ją saugiai. Versija 7.</p><div class="row"><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label input,label select,label textarea{margin-top:4px;font-weight:400}
@@ -2432,7 +2432,8 @@ var qrcode = function() {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SHOPS=['Maxima','Iki','Rimi','Lidl','Norfa','Eurovaistinė','Gintarinė vaistinė','Camelia','Drogas','Senukai','Depo','Circle K','Viada','Pigu.lt','Varlė.lt','Pegasas'];
 const COLS=[['#0f3d3e','#fff'],['#8fd0c4','#08282a'],['#dcf59a','#0d2223'],['#2c7a78','#fff'],['#bfe3dc','#0d2223'],['#ffb39f','#2b0d06'],['#5d8f8a','#04191a'],['#e9e2cf','#2a2514']];
-const LINKS=[['Maxima','https://www.maxima.lt/leidiniai'],['Iki','https://iki.lt/leidiniai/'],['Rimi','https://www.rimi.lt/asortimentas/rimi-savaitinis-leidinys'],['Lidl','https://www.lidl.lt/c/kainu-leidiniai/s10020254'],['Norfa','https://www.norfa.lt/en/offers-pages/offers/'],['Eurovaistinė','https://www.eurovaistine.lt/l/akcijos'],['Camelia','https://camelia.lt/akcijos'],['Varlė.lt','https://www.varle.lt/ispardavimas/'],['Pegasas','https://www.pegasas.lt/c/pegaso-klubas/']];
+const PERKS='s:perks.lt';
+const LINKS=[['perks.lt','https://app.perks.lt/'],['Maxima','https://www.maxima.lt/leidiniai'],['Iki','https://iki.lt/leidiniai/'],['Rimi','https://www.rimi.lt/asortimentas/rimi-savaitinis-leidinys'],['Lidl','https://www.lidl.lt/c/kainu-leidiniai/s10020254'],['Norfa','https://www.norfa.lt/en/offers-pages/offers/'],['Eurovaistinė','https://www.eurovaistine.lt/l/akcijos'],['Camelia','https://camelia.lt/akcijos'],['Varlė.lt','https://www.varle.lt/ispardavimas/'],['Pegasas','https://www.pegasas.lt/c/pegaso-klubas/']];
 const KEY='nuolaidu-pinigine-v1';
 let items=new Map(),ready=true,tab='C',filt='',editC=null,editD=null,editL=null,color=0,undo=null,tt,lock=null;
 const load=()=>{try{items=new Map(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){items=new Map}};
@@ -2455,7 +2456,7 @@ const getPh=k=>photos('readonly',o=>o.get(k)).catch(()=>null);
 const shrink=i=>canv(i,1400).toDataURL('image/jpeg',.82);
 const save=(id,d)=>put(new Map(items).set(id,d));
 function del(ids,t){const m=new Map(items),was=ids.map(i=>[i,items.get(i)]);ids.forEach(i=>m.delete(i));if(put(m))toast(t,()=>put(new Map([...items,...was])))}
-const links=()=>{const m=new Map(LINKS.map(([n,u])=>['s:'+n,{name:n,url:u}]));for(const[i,v]of items)if(v.kind==='shop')m.set(i,v);return[...m].filter(([,v])=>!v.off).sort((a,b)=>a[1].name.localeCompare(b[1].name,'lt'))};
+const links=()=>{const m=new Map(LINKS.map(([n,u])=>['s:'+n,{name:n,url:u}]));for(const[i,v]of items)if(v.kind==='shop')m.set(i,v);return[...m].filter(([,v])=>!v.off).sort((a,b)=>(b[0]===PERKS)-(a[0]===PERKS)||a[1].name.localeCompare(b[1].name,'lt'))};
 function dealRow(d){const p=d.price||'Akcija',n=d.until?days(d.until):99,u=/^https:\/\//.test(d.url||'')?d.url:'';
 return`<article class="deal"><div class="tag"><div class="p ${p.length>7?'l':''}">${esc(p)}</div>${d.old?`<s>${esc(d.old)}</s>`:''}</div><div><h2>${esc(d.title)}</h2><p>${esc(d.store)}${d.until?` · <span class="${n<=2?'soon':'mut'}">${esc(when(d.until))}</span>`:' · <span class="mut">Terminas nenurodytas</span>'}</p>${d.note?`<p class="mut">${esc(d.note)}</p>`:''}${d.code?`<p>Kodas <code>${esc(d.code)}</code></p>`:''}<div class="row">${all('card').some(c=>same(c.name,d.store))?`<button class="x" data-a="card" data-i="${esc(d.id)}">Kortelė</button>`:''}${u?`<a class="mut" style="padding:10px 8px" href="${esc(u)}" target="_blank" rel="noopener">Šaltinis</a>`:''}<button class="x" data-a="edit" data-i="${esc(d.id)}">Keisti</button><button class="x" data-a="del" data-i="${esc(d.id)}">Ištrinti</button></div></div></article>`}
 function draw(){
@@ -2565,7 +2566,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam?.strea
 
 $('addS').onclick=()=>formL(null);
 function formL(id){editL=id;const l=id?Object.fromEntries(links())[id]:{};$('hL').textContent=id?'Keisti nuorodą':'Parduotuvės nuoroda';$('lN').value=l.name||'';$('lU').value=l.url||'';$('lE').textContent='';$('rmL').hidden=!id;$('dL').showModal()}
-$('links').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=b.dataset.i;b.dataset.l==='edit'?formL(i):formD(null,Object.fromEntries(links())[i].name)};
+$('links').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i=b.dataset.i;if(b.dataset.l==='edit')formL(i);else if(i===PERKS){formD(null);$('dS').value='';$('dN').value='Per perks.lt'}else formD(null,Object.fromEntries(links())[i].name)};
 $('fL').onsubmit=e=>{e.preventDefault();const u=$('lU').value.trim();if(!/^https?:\/\//.test(u)){$('lE').textContent='Adresas turi prasidėti https://';return}if(save(editL||nid('s'),{kind:'shop',name:$('lN').value.trim(),url:u}))$('dL').close()};
 $('rmL').onclick=()=>{const i=editL,o=items.get(i),l=Object.fromEntries(links())[i];$('dL').close();if(save(i,{...l,kind:'shop',off:1}))toast('Nuoroda pašalinta',()=>{const m=new Map(items);o?m.set(i,o):m.delete(i);put(m)})};
 
