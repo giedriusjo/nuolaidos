@@ -89,7 +89,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 <details id="oldR" hidden><summary style="padding:14px 0;cursor:pointer"></summary><div id="oldRs"></div></details>
 </section>
 <style>footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}</style>
-<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 12.</p><p id="syS" role="status" hidden></p><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
+<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 13.</p><p id="syS" role="status" hidden></p><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label input,label select,label textarea{margin-top:4px;font-weight:400}
@@ -121,7 +121,7 @@ dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;
 <dialog id="dC"><form id="fC"><h2 id="hC">Nauja kortelė</h2>
 <button type="button" class="shot" id="scan">Nuskaityti kortelės kodą</button><p id="scMsg" class="mut" role="status"></p>
 <label>Parduotuvė<input id="cN" list="shops" required maxlength="40" autocomplete="off"></label><datalist id="shops"></datalist>
-<style>#phs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.shot{width:100%;min-height:52px;border:1.5px dashed var(--mut)}#phs .shot{font-size:15px;min-height:96px}#phs img{width:100%;height:96px;object-fit:contain;background:var(--soft);border-radius:8px;display:block}#phs button{width:100%}#sPh img{width:100%;display:block;border-radius:10px;margin-top:12px}</style>
+<style>#phs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.shot{width:100%;min-height:52px;border:1.5px dashed var(--mut)}#phs .shot{font-size:15px;min-height:96px}#phs img{width:100%;height:96px;object-fit:contain;background:var(--soft);border-radius:8px;display:block}#phs button{width:100%}#sPh figure{margin:18px 0 0}#sPh figcaption{font-size:15px;font-weight:600;text-align:start;margin-bottom:6px}#sPh img{width:100%;display:block;border-radius:12px}</style>
 <div id="pv" hidden></div>
 <div id="phs"></div>
 <label>Kortelės numeris (nebūtina, jei yra nuotrauka)<input id="cV" maxlength="120" autocomplete="off"></label>
@@ -2548,10 +2548,10 @@ function paint(box,v,f,mini){f=f||auto(v);box.innerHTML='';
  if(!ok)throw Error('kodas');const w=parseFloat(s.getAttribute('width')),h=parseFloat(s.getAttribute('height'));if(!s.getAttribute('viewBox'))s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.removeAttribute('width');s.removeAttribute('height');if(mini)s.setAttribute('preserveAspectRatio','none')}
 let cur=null;
 function show(id){const c=items.get(id);if(!c)return;cur=id;$('sN').textContent=c.name;$('num').textContent=group(c.num,c.fmt);$('sNote').textContent=c.note||'';$('big').hidden=true;const[bg,fg]=COLS[c.color]||COLS[0];$('show').style.background=bg;$('show').style.color=fg;
- $('adP').hidden=!c.num||!!(c.p0||c.p1);for(const i of['tk','cpy'])$(i).hidden=!c.num;$('sPh').innerHTML='';
+ $('adP').hidden=!!(c.p0&&c.p1);$('adP').textContent=c.p0?'Fotografuoti kitą pusę':'Fotografuoti priekį';for(const i of['tk','cpy'])$(i).hidden=!c.num;$('sPh').innerHTML='';
  $('tkP').querySelector('img')?.remove();$('tk').className='';
- (async()=>{await 0;let top=!!c.num;for(const n of[0,1])if(c['p'+n]){const k=id+':'+n,u=pics.get(k)||await getPh(k);if(cur!==id)return;if(u&&top&&!$('code').disabled){const i=new Image;i.alt='Kortelės nuotrauka';i.src=u;$('tkP').prepend(i);$('tk').className='on';top=false;continue}
-  const e=document.createElement(u?'img':'p');if(u){e.src=u;e.alt=n?'Kita kortelės pusė':'Kortelės nuotrauka'}else e.textContent='Nuotraukos šiame įrenginyje nėra.';$('sPh').append(e)}})();
+ (async()=>{await 0;let top=!!c.num;for(const n of[0,1])if(c['p'+n]){const k=id+':'+n,u=pics.get(k)||await getPh(k);if(cur!==id)return;if(u&&top&&!$('code').disabled){const i=new Image;i.alt='Kortelės nuotrauka';i.src=u;$('tkP').prepend(i);$('tk').className='on';top=false}
+  const e=document.createElement('figure'),t=document.createElement('figcaption');t.textContent=(n?'Kita pusė':'Priekis')+(u?'':': nuotraukos šiame įrenginyje nėra');e.append(t);if(u){const i=new Image;i.src=u;i.alt=n?'Kita kortelės pusė':'Kortelės priekis';e.append(i)}$('sPh').append(e)}})();
  if(c.num)try{const l=(c.fmt||auto(c.num))!=='QR';paint($('code'),c.num,c.fmt);$('code').className=$('pn').className=l?'':'q';paint($('bigC'),c.num,c.fmt);$('bigC').className=l?'l':'';if(l)for(const i of['code','bigC'])$(i).firstChild.setAttribute('preserveAspectRatio','none');$('code').disabled=false;$('sH').hidden=false}catch(e){$('code').textContent='Kodo nupiešti nepavyko. Padiktuok numerį kasoje.';$('code').disabled=true;$('sH').hidden=true}
  const ds=live().filter(d=>same(c.name,d.store));$('sD').innerHTML=ds.length?`<b>Nuolaidos čia</b><ul>${ds.slice(0,8).map(d=>`<li>${esc(d.title)}${d.price?`, <b>${esc(d.price)}</b>`:''}</li>`).join('')}</ul>`:'';
  $('show').showModal();$('show').scrollTop=0;navigator.wakeLock?.request('screen').then(l=>{if($('show').open)lock=l;else l.release()}).catch(()=>{});put(new Map(items).set(id,{...c,used:Date.now()}),true)}
@@ -2604,7 +2604,7 @@ $('cols').onclick=e=>{const b=e.target.closest('[data-c]');if(b){color=+b.datase
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
 $('code').onclick=()=>{$('big').hidden=false;$('big').focus()};$('big').onclick=()=>{$('big').hidden=true;$('code').focus()};
 $('show').oncancel=e=>{if(!$('big').hidden){e.preventDefault();$('big').hidden=true}};
-$('show').onclose=()=>{lock?.release().catch(()=>{});lock=null;draw()};$('adP').onclick=()=>{const id=cur;$('show').close();openCam('photo',async src=>{const c=items.get(id);if(!c||c.kind!=='card')return;try{await photos('readwrite',o=>o.put(shrink(src),id+':0'));save(id,{...items.get(id),p0:Date.now()});show(id)}catch(x){toast('Nuotraukos išsaugoti nepavyko. Gali trūkti vietos telefone.')}})};
+$('show').onclose=()=>{lock?.release().catch(()=>{});lock=null;draw()};$('adP').onclick=()=>{const id=cur,n=items.get(id).p0?1:0;$('show').close();openCam('photo',async src=>{const c=items.get(id);if(!c||c.kind!=='card')return;try{await photos('readwrite',o=>o.put(shrink(src),id+':'+n));save(id,{...items.get(id),['p'+n]:Date.now()});show(id)}catch(x){toast('Nuotraukos išsaugoti nepavyko. Gali trūkti vietos telefone.')}})};
 $('edC').onclick=()=>{$('show').close();formC(cur)};
 $('cpy').onclick=async e=>{try{await navigator.clipboard.writeText(items.get(cur).num);e.target.textContent='Nukopijuota'}catch(x){e.target.textContent='Nepavyko'}setTimeout(()=>$('cpy').textContent='Kopijuoti numerį',2000)};
 $('rmC').onclick=()=>{$('dC').close();del([editC],'Kortelė ištrinta')};
@@ -2744,7 +2744,7 @@ async function oldPics(){for(const c of all('card'))for(const n of[0,1]){const v
   const o=items.get(c.id);if(!o||o.kind!=='card'||o.num||o['p'+n]!==v)break;const ok=r&&['EAN13','EAN8','UPC','CODE128','CODE39','QR'].includes(r.fmt);save(c.id,{...o,['s'+n]:v,...(ok?{num:r.text,fmt:r.fmt}:{})});if(ok){toast(`${o.name}: nuotraukoje radau kodą. Palygink numerį su kortele.`);break}}}
 setTimeout(oldPics,1500);
 // Jei svetainėje yra naujesnė versija, appsas persikrauna pats.
-const VER=12;
+const VER=13;
 async function fresh(){try{const{v}=await(await fetch('version.json',{cache:'no-store'})).json();if(!(v>VER)||document.querySelector('dialog[open]')||syBusy)return;const k='nuol-v'+v;if(Date.now()-Number(sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());location.reload()}catch(e){}}
 fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
