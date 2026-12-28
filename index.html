@@ -66,7 +66,15 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 </style>
 <section id="vD" hidden>
 <div class="row"><button class="go" id="addD">Įrašyti nuolaidą</button></div>
-<style>body.sand{--bg:light-dark(#fefdfa,#14130f);--soft:light-dark(#f8f3e8,#23211a);--line:light-dark(#ebe4d5,#38352a);--mut:light-dark(#635d50,#b8b1a0)}body.sand .tag{background:light-dark(#f4ecdc,#2d2a20);color:var(--ink)}.fold{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:start;background:light-dark(#f8f3e8,#23211a);border:0;border-radius:12px;padding:14px 16px;margin-top:12px;font-size:18px}.fold span{font-weight:500;font-size:15px;color:var(--mut)}#catH{margin-top:16px}#catH h2{font-size:32px;margin-top:6px}.deal .cd{border:1.5px dashed var(--mut);padding:4px 12px;margin:4px 0;font-size:15px}</style>
+<style>
+html{overflow-x:hidden}html:has(dialog[open]){overflow:hidden}dialog{overflow-x:hidden;overscroll-behavior:contain}
+:root{--fld:light-dark(#93a5a2,#667876)}body.sand{--fld:light-dark(#a89f8b,#78725f)}
+label>input,label>select,label>textarea{display:block;border-color:var(--fld);max-width:100%}
+label>input:not([type=checkbox]):not([type=file]),label>select{height:48px}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;text-align:start;line-height:1.4}
+input[type=date]::-webkit-date-and-time-value{text-align:start;margin:0;min-height:1.4em}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+body.sand{--bg:light-dark(#fefdfa,#14130f);--soft:light-dark(#f8f3e8,#23211a);--line:light-dark(#ebe4d5,#38352a);--mut:light-dark(#635d50,#b8b1a0)}body.sand .tag{background:light-dark(#f4ecdc,#2d2a20);color:var(--ink)}.fold{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:start;background:light-dark(#f8f3e8,#23211a);border:0;border-radius:12px;padding:14px 16px;margin-top:12px;font-size:18px}.fold span{font-weight:500;font-size:15px;color:var(--mut)}#catH{margin-top:16px}#catH h2{font-size:32px;margin-top:6px}.deal .cd{border:1.5px dashed var(--mut);padding:4px 12px;margin:4px 0;font-size:15px}</style>
 <div id="catH" hidden><button class="x" id="catB" style="margin-left:-8px">‹ Visos nuolaidos</button><h2 id="catT"></h2></div>
 <input id="dq" type="search" placeholder="Ieškoti nuolaidos" aria-label="Ieškoti nuolaidos" style="margin-top:14px" hidden>
 <div id="folds"></div><div id="chips"></div><div id="deals"></div><p id="dNo" class="mut" hidden>Nieko neradau.</p>
@@ -92,7 +100,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 <details id="oldR" hidden><summary style="padding:14px 0;cursor:pointer"></summary><div id="oldRs"></div></details>
 </section>
 <style>footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}</style>
-<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 16.</p><p id="syS" role="status" hidden></p><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp">Atkurti iš kopijos</label></div></footer></main>
+<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 17.</p><p id="syS" role="status" hidden></p><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp">Atkurti iš kopijos</label></div></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label input,label select,label textarea{margin-top:4px;font-weight:400}
@@ -151,7 +159,7 @@ dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;
 <dialog id="dD"><form id="fD"><h2 id="hD">Nauja nuolaida</h2>
 <label>Parduotuvė<input id="dS" list="shops" required maxlength="40" autocomplete="off"></label>
 <label>Kas su nuolaida<input id="dT" required maxlength="140"></label>
-<div class="two"><label>Kaina arba nuolaida<input id="dP" maxlength="16" placeholder="pvz., 2,49 € arba −30 %"></label><label>Sena kaina<input id="dO" maxlength="16"></label>
+<div class="two"><label>Kaina arba nuolaida<input id="dP" maxlength="16" placeholder="pvz., −30 %"></label><label>Sena kaina<input id="dO" maxlength="16"></label>
 <label>Galioja iki<input id="dU" type="date"></label><label>Nuolaidos kodas<input id="dK" maxlength="40" autocomplete="off"></label></div>
 <label>Pastaba ar sąlygos<textarea id="dN" rows="3" maxlength="2000"></textarea></label>
 <label>Adresas<input id="dA" maxlength="600"></label><label>Svetainė<input id="dW" type="url" maxlength="600" placeholder="https://"></label>
@@ -2765,7 +2773,7 @@ async function oldPics(){for(const c of all('card'))for(const n of[0,1]){const v
   const o=items.get(c.id);if(!o||o.kind!=='card'||o.num||o['p'+n]!==v)break;const ok=r&&['EAN13','EAN8','UPC','CODE128','CODE39','QR'].includes(r.fmt);save(c.id,{...o,['s'+n]:v,...(ok?{num:r.text,fmt:r.fmt}:{})});if(ok){toast(`${o.name}: nuotraukoje radau kodą. Palygink numerį su kortele.`);break}}}
 setTimeout(oldPics,1500);
 // Jei svetainėje yra naujesnė versija, appsas persikrauna pats.
-const VER=16;
+const VER=17;
 async function fresh(){try{const{v}=await(await fetch('version.json',{cache:'no-store'})).json();if(!(v>VER)||document.querySelector('dialog[open]')||syBusy||Date.now()-picking<3e5)return;const k='nuol-v'+v;if(Date.now()-Number(sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());location.reload()}catch(e){}}
 fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
