@@ -89,7 +89,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 <details id="oldR" hidden><summary style="padding:14px 0;cursor:pointer"></summary><div id="oldRs"></div></details>
 </section>
 <style>footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}</style>
-<footer><p class="mut" style="margin-top:0">Duomenys saugomi tik šiame įrenginyje. Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 9.</p><div class="row"><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
+<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 10.</p><p id="syS" role="status" hidden></p><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label input,label select,label textarea{margin-top:4px;font-weight:400}
@@ -162,6 +162,19 @@ dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;
 <div class="row end"><button class="go">Išsaugoti</button><button type="button" data-close>Atšaukti</button><button type="button" class="x" id="rmR">Ištrinti</button></div></form></dialog>
 
 <dialog id="sR"><h2 id="vT"></h2><dl id="vI"></dl><div id="vPh"></div><div class="row end"><button data-close>Uždaryti</button><button class="x" id="edR">Keisti</button></div></dialog>
+
+<style>#dY ol{padding-left:22px;margin:0 0 14px}#dY li{margin-bottom:8px}#dY a{font-weight:600}</style>
+<dialog id="dY"><h2>Sinchronizavimas</h2>
+<form id="fY"><p style="margin-top:0">Duomenys bus laikomi tavo privačioje „GitHub“ repozitorijoje ir sutaps visur, kur įvesi tą patį raktą.</p>
+<ol><li><a id="yN" target="_blank" rel="noopener">Sukurk privačią repozitoriją</a>. Pavadinimas jau įrašytas, tikrink, kad būtų pažymėta <b>Private</b>.</li>
+<li><a id="yT" target="_blank" rel="noopener">Sukurk prieigos raktą</a>. Ties <b>Repository access</b> rinkis <b>Only select repositories</b> ir pažymėk tik tą repozitoriją.</li>
+<li>Nukopijuok raktą ir įklijuok čia. Išsisaugok jį slaptažodžių tvarkyklėje, nes reikės kiekviename įrenginyje.</li></ol>
+<label>Repozitorija<input id="yR" required maxlength="140" autocomplete="username" autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9._\-]+/[A-Za-z0-9._\-]+"></label>
+<label>Prieigos raktas<input id="yK" type="password" required maxlength="300" autocomplete="current-password"></label>
+<p id="yE" class="err" role="alert"></p>
+<div class="row end"><button class="go" id="yGo">Prijungti</button><button type="button" data-close>Uždaryti</button></div></form>
+<div id="yOn"><p style="margin-top:0">Prijungta prie <b id="yW"></b>.</p><p id="yI"></p><p class="mut">Atjungus duomenys šiame įrenginyje ir „GitHub“ lieka, tik nebesutapdinami.</p>
+<div class="row end"><button class="go" id="yNow">Sinchronizuoti dabar</button><button type="button" data-close>Uždaryti</button><button type="button" class="x" id="yOff">Atjungti</button></div></div></dialog>
 
 <dialog id="dL"><form id="fL"><h2 id="hL">Parduotuvės nuoroda</h2>
 <label>Parduotuvė<input id="lN" list="shops" required maxlength="40" autocomplete="off"></label>
@@ -2479,7 +2492,9 @@ const LINKS=[['perks.lt','https://app.perks.lt/'],['Maxima','https://www.maxima.
 const KEY='nuolaidu-pinigine-v1';
 let items=new Map(),ready=true,tab='C',filt='',editC=null,editD=null,editL=null,color=0,undo=null,tt,lock=null;
 const load=()=>{try{items=new Map(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){items=new Map}};
-const put=m=>{try{localStorage.setItem(KEY,JSON.stringify([...m]));items=m;draw();return true}catch(e){toast('Išsaugoti nepavyko: naršyklė neleidžia saugoti duomenų.');return false}};
+// Kiekvienas pakeistas įrašas gauna laiką m, o ištrintas palieka žymą kind:'del', kad ištrynimas pasiektų ir kitus įrenginius.
+const put=(m,raw)=>{if(!raw){const old=items,t=i=>Math.max(Date.now(),(old.get(i)?.m||0)+1);m=new Map(m);for(const[i,v]of m)if(v!==old.get(i))m.set(i,{...v,m:t(i)});for(const i of old.keys())if(!m.has(i))m.set(i,{kind:'del',m:t(i)})}
+ try{localStorage.setItem(KEY,JSON.stringify([...m]));items=m;draw();if(!raw)later();return true}catch(e){toast('Išsaugoti nepavyko: naršyklė neleidžia saugoti duomenų.');return false}};
 const today=()=>{const d=new Date();return[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
 const same=(a,b)=>{a=norm(a);b=norm(b);return a===b||(a.length>2&&b.length>2&&(a.startsWith(b)||b.startsWith(a)))};
@@ -2535,7 +2550,7 @@ function show(id){const c=items.get(id);if(!c)return;cur=id;$('sN').textContent=
  (async()=>{for(const n of[0,1])if(c['p'+n]){const u=await getPh(id+':'+n);if(cur!==id)return;const e=document.createElement(u?'img':'p');if(u){e.src=u;e.alt=n?'Kita kortelės pusė':'Kortelės nuotrauka'}else e.textContent='Nuotraukos šiame įrenginyje nėra.';$('sPh').append(e)}})();
  if(c.num)try{const l=(c.fmt||auto(c.num))!=='QR';paint($('code'),c.num,c.fmt);$('code').className=l?'':'q';paint($('bigC'),c.num,c.fmt);$('bigC').className=l?'l':'';if(l)for(const i of['code','bigC'])$(i).firstChild.setAttribute('preserveAspectRatio','none');$('code').disabled=false;$('sH').hidden=false}catch(e){$('code').textContent='Kodo nupiešti nepavyko. Padiktuok numerį kasoje.';$('code').disabled=true;$('sH').hidden=true}
  const ds=live().filter(d=>same(c.name,d.store));$('sD').innerHTML=ds.length?`<b>Nuolaidos čia</b><ul>${ds.slice(0,8).map(d=>`<li>${esc(d.title)}${d.price?`, <b>${esc(d.price)}</b>`:''}</li>`).join('')}</ul>`:'';
- $('show').showModal();$('show').scrollTop=0;navigator.wakeLock?.request('screen').then(l=>{if($('show').open)lock=l;else l.release()}).catch(()=>{});save(id,{...c,used:Date.now()})}
+ $('show').showModal();$('show').scrollTop=0;navigator.wakeLock?.request('screen').then(l=>{if($('show').open)lock=l;else l.release()}).catch(()=>{});put(new Map(items).set(id,{...c,used:Date.now()}),true)}
 // Garantiniai čekiai
 let rp=[],editR=null,curR=null;const RN=[0,1,2,3];
 const addM=(d,n)=>{const[y,m,x]=d.split('-').map(Number),l=new Date(Date.UTC(y,m-1+n+1,0)).getUTCDate();return new Date(Date.UTC(y,m-1+n,Math.min(x,l))).toISOString().slice(0,10)};
@@ -2570,7 +2585,7 @@ $('rmR').onclick=()=>{$('dR').close();del([editR],'Čekis ištrintas')};
 $('rps').onclick=e=>{const x=e.target.closest('[data-rr]'),c=e.target.closest('[data-rn]');if(x){rp[x.dataset.rr]=false;drawRp()}else if(c){const n=+c.dataset.rn,me=rp;openCam('doc',src=>{if(me===rp){rp[n]=shrink(src,2000);drawRp()}})}};
 $('fR').onsubmit=async e=>{e.preventDefault();if(busy)return;const g=i=>$(i).value.trim(),G=$('rG').value,date=g('rD'),until=G==='d'?g('rU'):G?addM(date,+G):'',ps=[...rp];if(until&&until<date){$('rE').textContent='Garantijos pabaiga negali būti ankstesnė už pirkimo datą.';return}
  const id=editR||nid('r'),o={...(items.get(id)||{at:Date.now()})};busy=true;
- try{if(ps.some(u=>u!==null))await photos('readwrite',t=>{ps.forEach((u,n)=>{if(u===null)return;if(u)t.put(u,id+':'+n);else t.delete(id+':'+n);o['p'+n]=u?1:0})});
+ try{if(ps.some(u=>u!==null))await photos('readwrite',t=>{ps.forEach((u,n)=>{if(u===null)return;if(u)t.put(u,id+':'+n);else t.delete(id+':'+n);o['p'+n]=u?Date.now():0})});
   if(save(id,{...o,kind:'receipt',title:g('rT'),store:g('rS'),date,price:g('rP'),note:g('rO'),g:G,until}))$('dR').close()}
  catch(x){$('rE').textContent='Nuotraukos išsaugoti nepavyko. Gali trūkti vietos telefone.'}
  busy=false};
@@ -2592,7 +2607,7 @@ $('fC').onsubmit=async e=>{e.preventDefault();if(busy)return;let v=$('cV').value
  if(v){if(f!=='QR'&&/^[\d\s-]+$/.test(v))v=v.replace(/[\s-]/g,'');f=f||auto(v);
   try{paint(document.createElement('div'),v,f)}catch(x){$('cE').textContent='Šis numeris netinka pasirinktam kodo tipui. Pasirink „Parinkti automatiškai“.';return}}
  const id=editC||nid('c'),o={...(items.get(id)||{at:Date.now()})};busy=true;
- try{if(pics.some(u=>u!==null))await photos('readwrite',s=>{pics.forEach((u,n)=>{if(u===null)return;if(u)s.put(u,id+':'+n);else s.delete(id+':'+n);o['p'+n]=u?1:0})});
+ try{if(pics.some(u=>u!==null))await photos('readwrite',s=>{pics.forEach((u,n)=>{if(u===null)return;if(u)s.put(u,id+':'+n);else s.delete(id+':'+n);o['p'+n]=u?Date.now():0})});
   if(save(id,{...o,kind:'card',name:$('cN').value.trim(),num:v,fmt:v?f:'',color,note:$('cO').value.trim()}))$('dC').close()}
  catch(x){$('cE').textContent='Nuotraukos išsaugoti nepavyko. Gali trūkti vietos telefone.'}
  busy=false};
@@ -2649,18 +2664,69 @@ $('fL').onsubmit=e=>{e.preventDefault();const u=$('lU').value.trim();if(!/^https
 $('rmL').onclick=()=>{const i=editL,o=items.get(i),l=Object.fromEntries(links())[i];$('dL').close();if(save(i,{...l,kind:'shop',off:1}))toast('Nuoroda pašalinta',()=>{const m=new Map(items);o?m.set(i,o):m.delete(i);put(m)})};
 
 $('exp').onclick=async()=>{const pics={};for(const c of[...all('card'),...all('receipt')])for(const n of RN)if(c['p'+n]){const u=await getPh(c.id+':'+n);if(u)pics[c.id+':'+n]=u}
- const f=new File([JSON.stringify({app:KEY,items:[...items],photos:pics},null,1)],`nuolaidu-pinigine-${today()}.json`,{type:'application/json'});
+ const f=new File([JSON.stringify({app:KEY,items:[...items].filter(([,v])=>v.kind!=='del'),photos:pics},null,1)],`nuolaidu-pinigine-${today()}.json`,{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+const isD=x=>/^\d{4}-\d\d-\d\d$/.test(x);
+function clean(i,v){if(typeof i!=='string'||!v||!['card','deal','shop','receipt','del'].includes(v.kind))return null;const o={};for(const[k,x]of Object.entries(v))if(['string','number'].includes(typeof x))o[k]=x;
+ if(o.kind==='shop'&&!/^https?:\/\//.test(o.url)||o.kind==='card'&&!(o.name&&(o.num||o.p0||o.p1))||o.kind==='deal'&&!(o.store&&o.title)||o.kind==='receipt'&&!(o.title&&isD(o.date)))return null;if(o.until&&!isD(o.until))o.until='';return o}
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!==KEY||!Array.isArray(d.items))throw 0;const m=new Map(items);let n=0;
- for(const[i,v]of d.items){if(typeof i!=='string'||!v||!['card','deal','shop','receipt'].includes(v.kind))continue;const o={};for(const[k,x]of Object.entries(v))if(['string','number'].includes(typeof x))o[k]=x;if(o.kind==='shop'&&!/^https?:\/\//.test(o.url))continue;if(o.kind==='card'&&!(o.name&&(o.num||o.p0||o.p1))||o.kind==='deal'&&!(o.store&&o.title)||o.kind==='receipt'&&!(o.title&&/^\d{4}-\d\d-\d\d$/.test(o.date)))continue;if(o.until&&!/^\d{4}-\d\d-\d\d$/.test(o.until))o.until='';m.set(i,o);n++}
+ for(const[i,v]of d.items){const o=clean(i,v);if(o&&o.kind!=='del'){m.set(i,o);n++}}
  const pics=Object.entries(d.photos||{}).filter(([k,u])=>/^.+:[0-3]$/.test(k)&&m.has(k.slice(0,-2))&&typeof u==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u));if(pics.length)await photos('readwrite',o=>{for(const[k,u]of pics)o.put(u,k)});
  if(put(m))toast('Atkurta įrašų: '+n)}catch(x){toast(x instanceof DOMException?'Nuotraukų atkurti nepavyko. Gali trūkti vietos.':'Tai ne šio appso atsarginė kopija.')}e.target.value=''};
 
+// Sinchronizavimas per privačią „GitHub“ repozitoriją: data.json – įrašai, photos/ – nuotraukos.
+// Skirtingai pakeistas įrašas imamas tas, kuris keistas vėliau. Raktas laikomas tik šiame įrenginyje.
+const SY=KEY+'-sync',HOST=location.hostname.endsWith('.github.io')?location.hostname.split('.')[0]:'';
+const syLoad=()=>{try{return JSON.parse(localStorage.getItem(SY))||{}}catch(e){return{}}},sySave=()=>{try{localStorage.setItem(SY,JSON.stringify(sy))}catch(e){}};
+let sy=syLoad(),syBusy=false,syAgain=false,syErr='',syMsg='',syT;
+function later(){if(!sy.token)return;clearTimeout(syT);syT=setTimeout(()=>sync(),2500)}
+async function gh(c,path,o={}){const r=await fetch('https://api.github.com/repos/'+c.repo+path,{method:o.method,body:o.body&&JSON.stringify(o.body),cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});if(!r.ok)throw Object.assign(Error('GitHub '+r.status),{status:r.status});return r}
+const why=e=>e.status===401?'Raktas neteisingas arba nebegalioja. Įvesk naują.':e.status===403?'Raktui trūksta teisės „Contents: Read and write“ arba pasiektas „GitHub“ limitas.':e.status===404?'Repozitorijos neradau. Patikrink pavadinimą ir ar raktas turi prieigą prie jos.':e.status===-1?'Repozitorija vieša. Padaryk ją privačią, kitaip visi matytų tavo duomenis.':e.status?'„GitHub“ grąžino klaidą '+e.status+'.':navigator.onLine===false||e instanceof TypeError?'Nėra ryšio. Suvienodinsiu, kai atsiras internetas.':'Nepavyko perskaityti duomenų iš „GitHub“.';
+function syDraw(){const on=!!sy.token,t=sy.at?new Date(sy.at).toLocaleString('lt',{dateStyle:'short',timeStyle:'short'}):'';$('fT').textContent=on?'Duomenys saugomi šiame įrenginyje ir tavo privačioje „GitHub“ repozitorijoje.':'Duomenys saugomi tik šiame įrenginyje.';
+ const m=syBusy?syMsg||'Sinchronizuojama…':syErr||(t?'Suvienodinta '+t:'');$('syS').hidden=!on;$('syS').className=$('yI').className=syErr&&!syBusy?'err':'';$('syS').textContent=$('yI').textContent=m;$('fY').hidden=on;$('yOn').hidden=!on;$('yW').textContent=sy.repo||'';$('yNow').disabled=syBusy}
+const b64=t=>{const u=new TextEncoder().encode(t);let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(r)};
+const toUrl=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(new Blob([b],{type:'image/jpeg'}))});
+const picList=()=>[...items].filter(([i,v])=>['card','receipt'].includes(v.kind)&&/^[a-z0-9]+$/i.test(i)).flatMap(([i,v])=>RN.filter(n=>v['p'+n]).map(n=>({i,n,k:i+':'+n,v:Number(v['p'+n]),path:`photos/${i}_${n}_${Number(v['p'+n])}.jpg`})));
+function merge(remote){const m=new Map(items),need={...sy.need},odd=[];for(const e of remote){const[i,v]=Array.isArray(e)?e:[],r=clean(i,v);if(!r){odd.push(e);continue}const l=m.get(i);if(l){const a=l.m||0,b=r.m||0,{used,...x}=l;if(a>b||(a===b&&JSON.stringify(x)>=JSON.stringify(r)))continue;if(used)r.used=used}
+  for(const n of RN)if(r['p'+n]&&r['p'+n]!==l?.['p'+n])need[i+':'+n]=Number(r['p'+n]);m.set(i,r)}
+ sy.need=need;sySave();if(!put(m,true))throw Error('vieta');
+ // Ta pati kortelė, atskirai suvesta dviejose vietose, paliekama viena.
+ const g=new Map;for(const c of all('card'))if(c.num){const k=norm(c.name)+'|'+c.num;g.set(k,[...(g.get(k)||[]),c])}
+ const ph=c=>(c.p0?1:0)+(c.p1?1:0),x=[...g.values()].filter(l=>l.length>1).flatMap(l=>l.sort((a,b)=>ph(b)-ph(a)||(a.id<b.id?-1:1)).slice(1).filter(c=>!ph(c)).map(c=>c.id));
+ if(x.length){const m2=new Map(items);x.forEach(i=>m2.delete(i));put(m2)}
+ return odd}
+async function syncOnce(me){let tree=[];try{tree=(await(await gh(me,'/git/trees/HEAD?recursive=1')).json()).tree||[]}catch(e){if(![404,409].includes(e.status))throw e}
+ const files=new Map(tree.map(f=>[f.path,f.sha]));let raw='',remote=[];if(files.has('data.json')){raw=await(await gh(me,'/git/blobs/'+files.get('data.json'),{raw:1})).text();const d=JSON.parse(raw);if(d.app!==KEY||!Array.isArray(d.items))throw Error('formatas');remote=d.items}
+ if(sy!==me)return;const odd=merge(remote);
+ const have=new Set(await photos('readonly',o=>o.getAllKeys())),jobs=picList().map(p=>({...p,down:me.need?.[p.k]===p.v||!have.has(p.k)})).filter(p=>p.down===files.has(p.path));let n=0,got=false;
+ for(const p of jobs){syMsg=`Sinchronizuojamos nuotraukos: ${++n} iš ${jobs.length}`;syDraw();
+  if(p.down){const u=await toUrl(await(await gh(me,'/git/blobs/'+files.get(p.path),{raw:1})).arrayBuffer());if(sy!==me)return;if(Number(items.get(p.i)?.['p'+p.n])===p.v){await photos('readwrite',o=>o.put(u,p.k));got=true}delete me.need?.[p.k];sySave()}
+  else{const u=await getPh(p.k);if(!u)continue;try{await gh(me,'/contents/'+p.path,{method:'PUT',body:{message:'Nuotrauka',content:u.split(',')[1]}})}catch(e){if(e.status!==422)throw e}}
+  if(sy!==me)return}
+ syMsg='';if(got)draw();
+ const out=JSON.stringify({app:KEY,items:[...[...items].map(([i,{used,...v}])=>[i,v]).sort((a,b)=>a[0]<b[0]?-1:1),...odd]});
+ if(out!==raw)await gh(me,'/contents/data.json',{method:'PUT',body:{message:'Duomenys',content:b64(out),...(files.has('data.json')?{sha:files.get('data.json')}:{})}})}
+async function sync(manual){const me=sy;if(!me.token)return;if(syBusy){syAgain=true;return}syBusy=true;syErr=syMsg='';syDraw();
+ try{for(let i=0;;i++)try{await syncOnce(me);break}catch(e){if(![409,422].includes(e.status)||i>3)throw e;await new Promise(r=>setTimeout(r,500*(i+1)+Math.random()*400))}
+  if(sy===me){sy.at=Date.now();sySave()}}
+ catch(e){if(sy===me){syErr=why(e);if(manual)toast(syErr)}}
+ syBusy=false;syMsg='';syDraw();if(syAgain){syAgain=false;later()}}
+$('syB').onclick=()=>{$('yR').value=sy.repo||(HOST?HOST+'/nuolaidos-duomenys':'');$('yK').value='';$('yE').textContent='';const o=encodeURIComponent(($('yR').value||'').split('/')[0]);$('yN').href='https://github.com/new?name=nuolaidos-duomenys&visibility=private';$('yT').href='https://github.com/settings/personal-access-tokens/new?name=Nuolaidu+pinigine&expires_in=365&contents=write'+(o?'&target_name='+o:'');syDraw();$('dY').showModal()};
+$('fY').onsubmit=async e=>{e.preventDefault();const c={repo:$('yR').value.trim(),token:$('yK').value.trim(),need:{}};$('yGo').disabled=true;$('yE').textContent='';
+ try{const r=await(await gh(c,'')).json();if(r.private!==true)throw{status:-1};c.repo=r.full_name;sy=c;sySave();$('yK').value='';await sync(true);if(syErr){$('yE').textContent=syErr;if(!navigator.onLine)return;if(!sy.at){sy={};sySave();syErr='';syDraw()}}}
+ catch(x){$('yE').textContent=why(x)}finally{$('yGo').disabled=false}};
+$('yNow').onclick=()=>sync(true);
+$('yOff').onclick=()=>{sy={};localStorage.removeItem(SY);syErr='';syDraw();$('dY').close();toast('Sinchronizavimas išjungtas')};
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync();else if(syT&&sy.token){clearTimeout(syT);syT=0;sync()}});
+setInterval(()=>{if(!document.hidden&&!syBusy)sync()},60000);
+
 load();draw();
 // Ištrintų kortelių nuotraukos pašalinamos kitą kartą atidarius appsą, kad veiktų „Grąžinti“.
-if(items.size)photos('readonly',o=>o.getAllKeys()).then(ks=>{const x=ks.filter(k=>!items.has(k.slice(0,-2)));if(x.length)return photos('readwrite',o=>{x.forEach(k=>o.delete(k))})}).catch(()=>{});
+if(items.size)photos('readonly',o=>o.getAllKeys()).then(ks=>{const x=ks.filter(k=>(items.get(k.slice(0,-2))?.kind||'del')==='del');if(x.length)return photos('readwrite',o=>{x.forEach(k=>o.delete(k))})}).catch(()=>{});
 navigator.storage?.persist?.().catch(()=>{});
-addEventListener('storage',e=>{if(e.key===KEY){load();draw()}});
+addEventListener('storage',e=>{if(e.key===KEY){load();draw()}if(e.key===SY){sy=syLoad();syDraw()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!document.querySelector('dialog[open]'))draw()});
+syDraw();sync();
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
