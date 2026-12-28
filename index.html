@@ -92,7 +92,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 <details id="oldR" hidden><summary style="padding:14px 0;cursor:pointer"></summary><div id="oldRs"></div></details>
 </section>
 <style>footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}</style>
-<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 14.</p><p id="syS" role="status" hidden></p><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp" accept=".json,application/json">Atkurti iš kopijos</label></div></footer></main>
+<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 15.</p><p id="syS" role="status" hidden></p><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp">Atkurti iš kopijos</label></div></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label input,label select,label textarea{margin-top:4px;font-weight:400}
@@ -183,6 +183,8 @@ dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;
 <div class="row end"><button class="go" id="yGo">Prijungti</button><button type="button" data-close>Uždaryti</button></div></form>
 <div id="yOn"><p style="margin-top:0">Prijungta prie <b id="yW"></b>.</p><p id="yI"></p><p class="mut">Atjungus duomenys šiame įrenginyje ir „GitHub“ lieka, tik nebesutapdinami.</p>
 <div class="row end"><button class="go" id="yNow">Sinchronizuoti dabar</button><button type="button" data-close>Uždaryti</button><button type="button" class="x" id="yOff">Atjungti</button></div></div></dialog>
+
+<dialog id="dI"><h2 id="iT"></h2><p id="iX"></p><div class="row end"><button class="go" id="iG">Rodyti</button><button data-close>Uždaryti</button></div></dialog>
 
 <dialog id="dL"><form id="fL"><h2 id="hL">Parduotuvės nuoroda</h2>
 <label>Parduotuvė<input id="lN" list="shops" required maxlength="40" autocomplete="off"></label>
@@ -2689,10 +2691,19 @@ $('exp').onclick=async()=>{const pics={};for(const c of[...all('card'),...all('r
 const isD=x=>/^\d{4}-\d\d-\d\d$/.test(x);
 function clean(i,v){if(typeof i!=='string'||!v||!['card','deal','shop','receipt','del'].includes(v.kind))return null;const o={};for(const[k,x]of Object.entries(v))if(['string','number'].includes(typeof x))o[k]=x;
  if(o.kind==='shop'&&!/^https?:\/\//.test(o.url)||o.kind==='card'&&!(o.name&&(o.num||o.p0||o.p1))||o.kind==='deal'&&!(o.store&&o.title)||o.kind==='receipt'&&!(o.title&&isD(o.date)))return null;if(o.until&&!isD(o.until))o.until='';return o}
-$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.app!==KEY||!Array.isArray(d.items))throw 0;const m=new Map(items);let n=0;
- for(const[i,v]of d.items){const o=clean(i,v);if(o&&o.kind!=='del'){m.set(i,o);n++}}
- const pics=Object.entries(d.photos||{}).filter(([k,u])=>/^.+:[0-3]$/.test(k)&&m.has(k.slice(0,-2))&&typeof u==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u));if(pics.length)await photos('readwrite',o=>{for(const[k,u]of pics)o.put(u,k)});
- if(put(m))toast('Atkurta įrašų: '+n)}catch(x){toast(x instanceof DOMException?'Nuotraukų atkurti nepavyko. Gali trūkti vietos.':'Tai ne šio appso atsarginė kopija.')}e.target.value=''};
+// Kol atidarytas failų langas, appsas neturi persikrauti, nes pasirinktas failas dingtų.
+let picking=0;document.addEventListener('click',e=>{if(e.target.matches?.('input[type=file]'))picking=Date.now()},true);
+document.addEventListener('change',e=>{if(e.target.matches?.('input[type=file]'))picking=0},true);document.addEventListener('cancel',e=>{if(e.target.matches?.('input[type=file]'))picking=0},true);
+let iGo=null;const told=(t,x,go)=>{$('iT').textContent=t;$('iX').textContent=x;iGo=go;$('iG').hidden=!go;$('dI').showModal()};
+$('iG').onclick=()=>{$('dI').close();iGo?.();draw();scrollTo(0,0)};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;
+ try{d=JSON.parse((await f.text()).replace(/^\uFEFF/,''));if(d.app!==KEY||!Array.isArray(d.items))throw 0}catch(x){e.target.value='';told('Failas netinka',`„${f.name}“ nėra šio appso failas. Reikia failo, kurio pavadinimas baigiasi .json.`);return}
+ try{const m=new Map(items),c={card:0,deal:0,receipt:0,shop:0},cat=new Set;for(const[i,v]of d.items){const o=clean(i,v);if(o&&o.kind!=='del'){m.set(i,o);c[o.kind]++;if(o.kind==='deal')cat.add(o.cat||'')}}
+  const pics=Object.entries(d.photos||{}).filter(([k,u])=>/^.+:[0-3]$/.test(k)&&m.has(k.slice(0,-2))&&typeof u==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u));if(pics.length)await photos('readwrite',o=>{for(const[k,u]of pics)o.put(u,k)});
+  if(!put(m)){told('Įkelti nepavyko','Naršyklė neleidžia saugoti duomenų arba trūksta vietos.');return}
+  const x=[c.card&&pl(c.card,'kortelė','kortelės','kortelių'),c.deal&&pl(c.deal,'nuolaida','nuolaidos','nuolaidų'),c.receipt&&pl(c.receipt,'čekis','čekiai','čekių'),c.shop&&pl(c.shop,'nuoroda','nuorodos','nuorodų')].filter(Boolean).join(', ');
+  if(!x)told('Failas tuščias','Jame nėra nei kortelių, nei nuolaidų, nei čekių.');else told('Įkelta',x+'.',()=>{tab=c.card?'C':c.deal?'D':c.receipt?'R':'D';if(tab==='D'){filt='';$('dq').value='';dcat=cat.size===1?[...cat][0]:''}})}
+ catch(x){told('Įkelti nepavyko','Gali trūkti vietos telefone. Klaida: '+(x?.message||x))}finally{e.target.value=''}};
 
 // Sinchronizavimas per privačią „GitHub“ repozitoriją: data.json – įrašai, photos/ – nuotraukos.
 // Skirtingai pakeistas įrašas imamas tas, kuris keistas vėliau. Raktas laikomas tik šiame įrenginyje.
@@ -2754,8 +2765,8 @@ async function oldPics(){for(const c of all('card'))for(const n of[0,1]){const v
   const o=items.get(c.id);if(!o||o.kind!=='card'||o.num||o['p'+n]!==v)break;const ok=r&&['EAN13','EAN8','UPC','CODE128','CODE39','QR'].includes(r.fmt);save(c.id,{...o,['s'+n]:v,...(ok?{num:r.text,fmt:r.fmt}:{})});if(ok){toast(`${o.name}: nuotraukoje radau kodą. Palygink numerį su kortele.`);break}}}
 setTimeout(oldPics,1500);
 // Jei svetainėje yra naujesnė versija, appsas persikrauna pats.
-const VER=14;
-async function fresh(){try{const{v}=await(await fetch('version.json',{cache:'no-store'})).json();if(!(v>VER)||document.querySelector('dialog[open]')||syBusy)return;const k='nuol-v'+v;if(Date.now()-Number(sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());location.reload()}catch(e){}}
+const VER=15;
+async function fresh(){try{const{v}=await(await fetch('version.json',{cache:'no-store'})).json();if(!(v>VER)||document.querySelector('dialog[open]')||syBusy||Date.now()-picking<3e5)return;const k='nuol-v'+v;if(Date.now()-Number(sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());location.reload()}catch(e){}}
 fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
