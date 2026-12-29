@@ -54,7 +54,7 @@ input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);
 <section id="vC">
 <div class="row"><button class="go" id="addC">Pridėti kortelę</button><input id="q" type="search" placeholder="Ieškoti kortelės" aria-label="Ieškoti kortelės" style="flex:1 1 150px;width:auto" hidden></div>
 <div id="cards"></div>
-<div class="none" id="noC" hidden><svg viewBox="0 0 150 96" aria-hidden="true"><rect x="22" y="4" width="96" height="60" rx="7" fill="#ffb39f" transform="rotate(-6 70 34)"/><rect x="28" y="16" width="96" height="60" rx="7" fill="#8fd0c4"/><rect x="8" y="34" width="134" height="58" rx="10" fill="#0f3d3e"/><rect x="8" y="34" width="134" height="7" rx="3" fill="#2c6364"/><circle cx="124" cy="64" r="7" fill="#dcf59a"/></svg><h2>Piniginė dar tuščia</h2><p>Nuskaityk kortelės kodą arba įrašyk numerį. Jei kodo nėra, išsaugok kortelės nuotrauką. Kasoje tereikės paliesti kortelę.</p></div>
+<div class="none" id="noC" hidden><svg viewBox="0 0 150 96" aria-hidden="true"><rect x="22" y="4" width="96" height="60" rx="7" fill="#ffb39f" transform="rotate(-6 70 34)"/><rect x="28" y="16" width="96" height="60" rx="7" fill="#8fd0c4"/><rect x="8" y="34" width="134" height="58" rx="10" fill="#0f3d3e"/><rect x="8" y="34" width="134" height="7" rx="3" fill="#2c6364"/><circle cx="124" cy="64" r="7" fill="#dcf59a"/></svg><h2>Piniginė dar tuščia</h2><p>Nuskaityk kortelės kodą arba įrašyk numerį. Jei kodo nėra, išsaugok kortelės nuotrauką. Kasoje tereikės paliesti kortelę.</p><p class="mut">Jau turi kopiją arba sinchronizavimo raktą? Rasi „Nustatymuose“ apačioje.</p></div>
 </section>
 <style>
 #chips{display:flex;gap:6px;overflow-x:auto;margin-block:14px 4px;padding:3px}#chips button{flex:none;border-color:var(--line);border-radius:22px;font-weight:500}#chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -104,8 +104,14 @@ body.sand{--bg:light-dark(#fefdfa,#14130f);--soft:light-dark(#f8f3e8,#23211a);--
 <div class="none" id="noR" hidden><h2>Čekių dar nėra</h2><p>Nufotografuok čekį ir įrašyk, ką pirkai. Appsas parodys, kiek laiko dar galioja garantija.</p></div>
 <details id="oldR" hidden><summary style="padding:14px 0;cursor:pointer"></summary><div id="oldRs"></div></details>
 </section>
-<style>footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}</style>
-<footer><p class="mut" style="margin-top:0"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 21.</p><p id="syS" role="status" hidden></p><label class="sw"><span>Kortelėje rodyti tik kodą<small>Išjungus rodomos ir kortelės nuotraukos</small></span><input type="checkbox" role="switch" id="oF"></label><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp">Atkurti iš kopijos</label></div></footer></main>
+<style>footer{margin-top:36px;border-top:1px solid var(--line);font-size:15px}
+#set summary{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--mut);cursor:pointer;list-style:none}#set summary::-webkit-details-marker{display:none}
+#set summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:auto;margin-right:4px;transition:transform .15s}#set[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+#set[open]{padding-bottom:12px}#syS{margin:0 0 12px;color:var(--mut)}#syS.err{color:var(--red)}#setN{margin:18px 0 0;font-size:14px}</style>
+<footer><details id="set"><summary>Nustatymai<span id="setE" class="err"></span></summary>
+<p id="syS" role="status" hidden></p><label class="sw"><span>Kortelėje rodyti tik kodą<small>Išjungus rodomos ir kortelės nuotraukos</small></span><input type="checkbox" role="switch" id="oF"></label><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp">Atkurti iš kopijos</label></div>
+<p class="mut" id="setN"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 22.</p>
+</details></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
 dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;font-size:15px;margin-bottom:12px}label input,label select,label textarea{margin-top:4px;font-weight:400}
@@ -2730,7 +2736,7 @@ function later(){if(!sy.token)return;clearTimeout(syT);syT=setTimeout(()=>sync()
 async function gh(c,path,o={}){const r=await fetch('https://api.github.com/repos/'+c.repo+path,{method:o.method,body:o.body&&JSON.stringify(o.body),cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:o.raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});if(!r.ok)throw Object.assign(Error('GitHub '+r.status),{status:r.status});return r}
 const why=e=>e.status===401?'Raktas neteisingas arba nebegalioja. Įvesk naują.':e.status===403?'Raktui trūksta teisės „Contents: Read and write“ arba pasiektas „GitHub“ limitas.':e.status===404?'Repozitorijos neradau. Patikrink pavadinimą ir ar raktas turi prieigą prie jos.':e.status===-1?'Repozitorija vieša. Padaryk ją privačią, kitaip visi matytų tavo duomenis.':e.status?'„GitHub“ grąžino klaidą '+e.status+'.':navigator.onLine===false||e instanceof TypeError?'Nėra ryšio. Suvienodinsiu, kai atsiras internetas.':'Nepavyko perskaityti duomenų iš „GitHub“.';
 function syDraw(){const on=!!sy.token,t=sy.at?new Date(sy.at).toLocaleString('lt',{dateStyle:'short',timeStyle:'short'}):'';$('fT').textContent=on?'Duomenys saugomi šiame įrenginyje ir tavo privačioje „GitHub“ repozitorijoje.':'Duomenys saugomi tik šiame įrenginyje.';
- const m=syBusy?syMsg||'Sinchronizuojama…':syErr||(t?'Suvienodinta '+t:'');$('syS').hidden=!on;$('syS').className=$('yI').className=syErr&&!syBusy?'err':'';$('syS').textContent=$('yI').textContent=m;$('fY').hidden=on;$('yOn').hidden=!on;$('yW').textContent=sy.repo||'';$('yNow').disabled=syBusy}
+ const m=syBusy?syMsg||'Sinchronizuojama…':syErr||(t?'Suvienodinta '+t:'');$('syS').hidden=!on;$('syS').className=$('yI').className=syErr&&!syBusy?'err':'';$('syS').textContent=$('yI').textContent=m;$('setE').textContent=on&&syErr&&!syBusy?'· nepavyko sinchronizuoti':'';$('fY').hidden=on;$('yOn').hidden=!on;$('yW').textContent=sy.repo||'';$('yNow').disabled=syBusy}
 const b64=t=>{const u=new TextEncoder().encode(t);let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(r)};
 const toUrl=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(new Blob([b],{type:'image/jpeg'}))});
 const picList=()=>[...items].filter(([i,v])=>['card','receipt'].includes(v.kind)&&/^[a-z0-9]+$/i.test(i)).flatMap(([i,v])=>RN.filter(n=>v['p'+n]).map(n=>({i,n,k:i+':'+n,v:Number(v['p'+n]),path:`photos/${i}_${n}_${Number(v['p'+n])}.jpg`})));
@@ -2791,7 +2797,7 @@ async function oldPics(){for(const c of all('card'))for(const n of[0,1]){const v
   const o=items.get(c.id);if(!o||o.kind!=='card'||o.num||o['p'+n]!==v)break;const ok=r&&['EAN13','EAN8','UPC','CODE128','CODE39','QR'].includes(r.fmt);save(c.id,{...o,['s'+n]:v,...(ok?{num:r.text,fmt:r.fmt}:{})});if(ok){toast(`${o.name}: nuotraukoje radau kodą. Palygink numerį su kortele.`);break}}}
 setTimeout(oldPics,1500);
 // Jei svetainėje yra naujesnė versija, appsas persikrauna pats.
-const VER=21;
+const VER=22;
 async function fresh(){try{const{v}=await(await fetch('version.json',{cache:'no-store'})).json();if(!(v>VER)||document.querySelector('dialog[open]')||syBusy||Date.now()-picking<3e5)return;const k='nuol-v'+v;if(Date.now()-Number(sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());location.reload()}catch(e){}}
 fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
