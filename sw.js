@@ -1,6 +1,6 @@
 // Prisijungus prie interneto visada rodoma naujausia versija, be interneto – išsaugota kopija.
 const CACHE = 'nuolaidu-pinigine-v3';
-const FILES = ['./', 'manifest.json', 'icon.png', 'zxing-2.2.0.js', 'zxing-2.2.0.wasm'];
+const FILES = ['./', 'manifest.json', 'icon-2.png', 'zxing-2.2.0.js', 'zxing-2.2.0.wasm'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();

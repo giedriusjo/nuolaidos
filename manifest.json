@@ -7,5 +7,8 @@
   "display": "standalone",
   "background_color": "#d5ebe4",
   "theme_color": "#d5ebe4",
-  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }]
+  "icons": [
+    { "src": "icon-2.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-2-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
