@@ -37,7 +37,7 @@ nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 main{padding-block:16px 96px}
 </style>
 <header><div class="w"><h1>Nuolaidų piniginė</h1><p id="sum"></p>
-<nav><button id="tC" aria-pressed="true">Kortelės</button><button id="tD" aria-pressed="false">Nuolaidos</button><button id="tR" aria-pressed="false">Čekiai</button></nav></div></header>
+<nav><button id="tC" aria-pressed="true">Kortelės</button><button id="tD" aria-pressed="false">Nuolaidos</button><button id="tR" aria-pressed="false">Čekiai</button><button id="tK" aria-pressed="false">Kuponai</button></nav></div></header>
 <main class="w">
 <style>
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:16px}
@@ -98,6 +98,18 @@ body.sand{--bg:light-dark(#fefdfa,#14130f);--soft:light-dark(#f8f3e8,#23211a);--
 #vPh>div{overflow:auto;border-radius:10px;margin-top:12px;background:var(--soft);max-height:75dvh}#vPh img{width:100%;display:block;cursor:zoom-in}#vPh img.z{width:230%;max-width:none;cursor:zoom-out}
 #vI{margin:0}#vI dt{color:var(--mut);font-size:14px}#vI dd{margin:0 0 8px;font-weight:600;overflow-wrap:anywhere}
 </style>
+<style>nav button{font-size:clamp(14.5px,4.3vw,18px);padding-inline:3px}
+.cp{display:grid;grid-template-columns:104px minmax(0,1fr);width:100%;padding:0;margin-top:12px;border:0;border-radius:14px;background:var(--soft);text-align:start;overflow:hidden;position:relative;font-weight:400}
+.cp .cv{display:grid;place-content:center;text-align:center;padding:14px 8px;min-height:88px;font:700 26px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}.cp .cv.l{font-size:19px}
+.cp .ct{padding:14px 16px;border-left:2px dashed var(--bg)}.cp .ct b{display:block;font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cp .ct span{display:block;font-size:15px}
+.cp::before,.cp::after{content:"";position:absolute;left:97px;width:16px;height:16px;border-radius:50%;background:var(--bg)}.cp::before{top:-8px}.cp::after{bottom:-8px}.cp.off{opacity:.6}
+#kI{font-size:18px;font-weight:600;margin:14px 0 0}#kI span{display:block;font-weight:400;font-size:16px}</style>
+<section id="vK" hidden>
+<div class="row"><button class="go" id="addK">Pridėti kuponą</button><input id="kq" type="search" placeholder="Ieškoti kupono" aria-label="Ieškoti kupono" style="flex:1 1 170px;width:auto" hidden></div>
+<div id="cps"></div><p id="kN" class="mut" hidden>Nieko neradau.</p>
+<div class="none" id="noK" hidden><h2>Kuponų dar nėra</h2><p>Susidėk dovanų ir nuolaidų kuponus: nuskaityk kodą, pridėk nuotrauką ar ekrano nuotrauką ir įrašyk, iki kada galioja.</p></div>
+<details id="oldK" hidden><summary style="padding:14px 0;cursor:pointer"></summary><div id="oldKs"></div></details>
+</section>
 <section id="vR" hidden>
 <div class="row"><button class="go" id="addR">Pridėti čekį</button><input id="rq" type="search" placeholder="Ieškoti prekės ar parduotuvės" aria-label="Ieškoti čekio" style="flex:1 1 170px;width:auto" hidden></div>
 <div id="recs"></div><p id="rN" class="mut" hidden>Nieko neradau.</p>
@@ -110,7 +122,7 @@ body.sand{--bg:light-dark(#fefdfa,#14130f);--soft:light-dark(#f8f3e8,#23211a);--
 #set[open]{padding-bottom:12px}#syS{margin:0 0 12px;color:var(--mut)}#syS.err{color:var(--red)}#setN{margin:18px 0 0;font-size:14px}</style>
 <footer><details id="set"><summary>Nustatymai<span id="setE" class="err"></span></summary>
 <p id="syS" role="status" hidden></p><label class="sw"><span>Kortelėje rodyti tik kodą<small>Išjungus rodomos ir kortelės nuotraukos</small></span><input type="checkbox" role="switch" id="oF"></label><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp">Atkurti iš kopijos</label></div>
-<p class="mut" id="setN"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 22.</p>
+<p class="mut" id="setN"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, kuponai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 23.</p>
 </details></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
@@ -136,20 +148,21 @@ dialog h2{font-size:30px;margin-bottom:14px}label{display:block;font-weight:600;
 #big span{position:absolute;inset:auto 0 calc(14px + env(safe-area-inset-bottom))}
 #pv{background:#fff;color:#111;border-radius:12px;border:1.5px solid var(--line);padding:10px;margin-bottom:12px;text-align:center;font-weight:600}#pv svg{width:100%;height:110px;display:block}
 </style>
-<dialog id="show"><h2 id="sN"></h2><div id="tk"><div id="tkP"><div id="pn"><button id="code" aria-label="Padidinti kodą per visą ekraną"></button><p id="num"></p></div></div><p id="sH">Paliesk kodą, kad padidintum per visą ekraną</p></div><div id="sPh"></div><p id="sNote"></p><label class="sw" id="oL"><span>Rodyti tik kodą</span><input type="checkbox" role="switch" id="oS"></label><div id="sD"></div>
+<dialog id="show"><h2 id="sN"></h2><div id="tk"><div id="tkP"><div id="pn"><button id="code" aria-label="Padidinti kodą per visą ekraną"></button><p id="num"></p></div></div><p id="sH">Paliesk kodą, kad padidintum per visą ekraną</p></div><p id="kI"></p><div id="sPh"></div><p id="sNote"></p><label class="sw" id="oL"><span>Rodyti tik kodą</span><input type="checkbox" role="switch" id="oS"></label><div id="sD"></div>
 <button id="big" aria-label="Sumažinti kodą" hidden><div id="bigC"></div><span>Paliesk, kad sumažintum</span></button>
-<div class="row" style="justify-content:center"><button data-close>Uždaryti</button><button id="adP">Fotografuoti kortelę</button><button class="x" id="cpy">Kopijuoti numerį</button><button class="x" id="edC">Keisti</button></div></dialog>
+<div class="row" style="justify-content:center"><button data-close>Uždaryti</button><button id="kDone">Panaudotas</button><button id="adP">Fotografuoti kortelę</button><button class="x" id="cpy">Kopijuoti numerį</button><button class="x" id="edC">Keisti</button></div></dialog>
 
 <dialog id="dC"><form id="fC"><h2 id="hC">Nauja kortelė</h2>
-<button type="button" class="shot" id="scan">Nuskaityti kortelės kodą</button><p id="scMsg" class="mut" role="status"></p>
-<label>Parduotuvė<input id="cN" list="shops" required maxlength="40" autocomplete="off"></label><datalist id="shops"></datalist>
+<button type="button" class="shot" id="scan"></button><p id="scMsg" class="mut" role="status"></p>
+<label><span id="lbN"></span><input id="cN" list="shops" required maxlength="60" autocomplete="off"></label>
+<div class="two" id="kF"><label>Vertė arba likutis<input id="kP" maxlength="16" placeholder="pvz., 50 €"></label><label>Galioja iki<input id="kU" type="date"></label></div><datalist id="shops"></datalist>
 <style>#phs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.shot{width:100%;min-height:52px;border:1.5px dashed var(--mut)}#phs .shot{font-size:15px;min-height:96px}#phs img{width:100%;height:96px;object-fit:contain;background:var(--soft);border-radius:8px;display:block}#phs button{width:100%}#sPh figure{margin:18px 0 0}#sPh figcaption{font-size:15px;font-weight:600;text-align:start;margin-bottom:6px}#sPh img{width:100%;display:block;border-radius:12px}</style>
 <div id="pv" hidden></div>
 <div id="phs"></div>
-<label>Kortelės numeris (nebūtina, jei yra nuotrauka)<input id="cV" maxlength="120" autocomplete="off"></label>
+<label><span id="lbV"></span><input id="cV" maxlength="120" autocomplete="off"></label>
 <label>Kodo tipas<select id="cF"><option value="">Parinkti automatiškai</option><option value="EAN13">EAN-13</option><option value="EAN8">EAN-8</option><option value="UPC">UPC</option><option value="CODE128">Code 128</option><option value="CODE39">Code 39</option><option value="ITF">ITF</option><option value="QR">QR kodas</option></select></label>
 <b style="font-size:15px">Spalva</b><div id="cols"></div>
-<label>Pastaba (nebūtina)<input id="cO" maxlength="120"></label>
+<label>Pastaba (nebūtina)<input id="cO" maxlength="400"></label>
 <p id="cE" class="err" role="alert"></p>
 <div class="row end"><button class="go">Išsaugoti</button><button type="button" data-close>Atšaukti</button><button type="button" class="x" id="rmC">Ištrinti</button></div></form></dialog>
 
@@ -2546,10 +2559,10 @@ function dealRow(d){const p=d.price||'Akcija',n=d.until?days(d.until):99,u=/^htt
 return`<article class="deal"><div class="tag"><div class="p ${p.length>7?'l':''}">${esc(p)}</div>${d.old?`<s>${esc(d.old)}</s>`:''}</div><div><h2>${esc(d.title)}</h2><p>${esc(d.cat?(d.title===d.store?'':d.store+' · ')+(d.sub||d.cat):d.store)}${d.until?` · <span class="${n<=2?'soon':'mut'}">${esc(when(d.until))}</span>`:d.cat?'':' · <span class="mut">Terminas nenurodytas</span>'}</p>${d.note?`<p class="mut">${esc(d.note)}</p>`:''}${d.addr?`<p>${esc(d.addr)}</p>`:''}${d.code?`<button class="cd" data-a="code" data-i="${esc(d.id)}">Kodas <code>${esc(d.code)}</code></button>`:''}<div class="row">${all('card').some(c=>same(c.name,d.store))?`<button class="x" data-a="card" data-i="${esc(d.id)}">Kortelė</button>`:''}${u?`<a class="mut" style="padding:10px 8px" href="${esc(u)}" target="_blank" rel="noopener">${d.cat?'Svetainė':'Šaltinis'}</a>`:''}<button class="x" data-a="edit" data-i="${esc(d.id)}">Keisti</button><button class="x" data-a="del" data-i="${esc(d.id)}">Ištrinti</button></div></div></article>`}
 function draw(){
  const cs=all('card').sort((a,b)=>(b.used||b.at||0)-(a.used||a.at||0)),ds=live(),old=all('deal').filter(d=>d.until&&d.until<today());
- for(const t of'CDR'){$('v'+t).hidden=t!==tab;$('t'+t).setAttribute('aria-pressed',t===tab)}
+ for(const t of'CDRK'){$('v'+t).hidden=t!==tab;$('t'+t).setAttribute('aria-pressed',t===tab)}
  if(!ready)return;
- const rs=all('receipt'),soon=ds.filter(d=>d.until&&days(d.until)<=2).length;
- $('sum').textContent=pl(cs.length,'kortelė','kortelės','kortelių')+', '+pl(ds.length,'nuolaida','nuolaidos','nuolaidų')+(rs.length?', '+pl(rs.length,'čekis','čekiai','čekių'):'')+(soon?`. Greitai baigiasi: ${soon}`:'');drawR(rs);
+ const rs=all('receipt'),ks=all('coupon'),kl=ks.filter(c=>!c.done&&(!c.until||c.until>=today())),soon=ds.filter(d=>d.until&&days(d.until)<=2).length+kl.filter(c=>c.until&&days(c.until)<=14).length;
+ $('sum').textContent=pl(cs.length,'kortelė','kortelės','kortelių')+', '+pl(ds.length,'nuolaida','nuolaidos','nuolaidų')+(rs.length?', '+pl(rs.length,'čekis','čekiai','čekių'):'')+(kl.length?', '+pl(kl.length,'kuponas','kuponai','kuponų'):'')+(soon?`. Greitai baigiasi: ${soon}`:'');drawR(rs);drawK(ks);
  $('q').hidden=cs.length<7;const q=norm($('q').value);
  $('cards').innerHTML=cs.filter(c=>norm(c.name).includes(q)).map(c=>{const[b,f]=COLS[c.color]||COLS[0],n=ds.filter(d=>same(c.name,d.store)).length,qr=c.fmt==='QR',t=n?pl(n,'nuolaida','nuolaidos','nuolaidų'):'';return`<button class="card${c.num&&qr?' qr':''}" data-i="${esc(c.id)}" style="background:${b};color:${f}"><b>${esc(c.name)}</b>${t?`<span>${t}</span>`:''}${c.num?'<div class="mc"></div>':''}</button>`}).join('');
  for(const e of $('cards').children){const c=items.get(e.dataset.i),m=e.querySelector('.mc');if(m)try{paint(m,c.num,c.fmt,true)}catch(x){m.remove()}if(c.p0||c.p1)thumb(e,c)}
@@ -2579,15 +2592,20 @@ function paint(box,v,f,mini){f=f||auto(v);box.innerHTML='';
 let cur=null,only=false;try{only=localStorage.getItem(KEY+'-tik-kodas')==='1'}catch(e){}
 $('oF').checked=only;
 for(const i of['oF','oS'])$(i).onchange=e=>{only=e.target.checked;$('oF').checked=$('oS').checked=only;try{localStorage.setItem(KEY+'-tik-kodas',only?'1':'0')}catch(x){}if(i==='oS'){const c=cur;$('show').close();show(c)}};
-function show(id){const c=items.get(id);if(!c)return;cur=id;$('sN').textContent=c.name;$('num').textContent=group(c.num,c.fmt);$('sNote').textContent=c.note||'';$('big').hidden=true;const[bg,fg]=COLS[c.color]||COLS[0];$('show').style.background=bg;$('show').style.color=fg;
- $('adP').hidden=!!(c.p0&&c.p1)||only&&!!c.num&&!!(c.p0||c.p1);$('adP').textContent=c.p0?'Fotografuoti kitą pusę':'Fotografuoti priekį';for(const i of['tk','cpy'])$(i).hidden=!c.num;$('sPh').innerHTML='';
+function show(id){const c=items.get(id);if(!c)return;cur=id;$('sN').textContent=c.name;$('num').textContent=group(c.num,c.fmt);$('sNote').textContent=c.note||'';const K=c.kind==='coupon';$('kI').hidden=!K;if(K)$('kI').innerHTML=(c.value?esc(c.value):'')+`<span>${esc(kWhen(c))}</span>`;$('kDone').hidden=!K;$('kDone').textContent=c.done?'Grąžinti į galiojančius':'Panaudotas';$('big').hidden=true;const[bg,fg]=COLS[c.color]||COLS[0];$('show').style.background=bg;$('show').style.color=fg;
+ $('adP').hidden=!!(c.p0&&c.p1)||!K&&only&&!!c.num&&!!(c.p0||c.p1);$('adP').textContent=c.p0?'Fotografuoti kitą pusę':K?'Fotografuoti kuponą':'Fotografuoti priekį';for(const i of['tk','cpy'])$(i).hidden=!c.num;$('sPh').innerHTML='';
  $('tkP').querySelector('img')?.remove();$('tk').className='';
- $('oS').checked=only;$('oL').hidden=!c.num||!(c.p0||c.p1);
- (async()=>{await 0;let top=!!c.num;if(only&&top&&!$('code').disabled)return;for(const n of[0,1])if(c['p'+n]){const k=id+':'+n,u=pics.get(k)||await getPh(k);if(cur!==id)return;if(u&&top&&!$('code').disabled){const i=new Image;i.alt='Kortelės nuotrauka';i.src=u;$('tkP').prepend(i);$('tk').className='on';top=false}
+ $('oS').checked=only;$('oL').hidden=K||!c.num||!(c.p0||c.p1);
+ (async()=>{await 0;let top=!!c.num&&!K;if(only&&top&&!$('code').disabled)return;for(const n of[0,1])if(c['p'+n]){const k=id+':'+n,u=pics.get(k)||await getPh(k);if(cur!==id)return;if(u&&top&&!$('code').disabled){const i=new Image;i.alt='Kortelės nuotrauka';i.src=u;$('tkP').prepend(i);$('tk').className='on';top=false}
   const e=document.createElement('figure'),t=document.createElement('figcaption');t.textContent=(n?'Kita pusė':'Priekis')+(u?'':': nuotraukos šiame įrenginyje nėra');e.append(t);if(u){const i=new Image;i.src=u;i.alt=n?'Kita kortelės pusė':'Kortelės priekis';e.append(i)}$('sPh').append(e)}})();
  if(c.num)try{const l=(c.fmt||auto(c.num))!=='QR';paint($('code'),c.num,c.fmt);$('code').className=$('pn').className=l?'':'q';paint($('bigC'),c.num,c.fmt);$('bigC').className=l?'l':'';if(l)for(const i of['code','bigC'])$(i).firstChild.setAttribute('preserveAspectRatio','none');$('code').disabled=false;$('sH').hidden=false}catch(e){$('code').textContent='Kodo nupiešti nepavyko. Padiktuok numerį kasoje.';$('code').disabled=true;$('sH').hidden=true}
- const ds=live().filter(d=>same(c.name,d.store));$('sD').innerHTML=ds.length?`<b>Nuolaidos čia</b><ul>${ds.slice(0,8).map(d=>`<li>${esc(d.title)}${d.price?`, <b>${esc(d.price)}</b>`:''}</li>`).join('')}</ul>`:'';
+ const ds=K?[]:live().filter(d=>same(c.name,d.store));$('sD').innerHTML=ds.length?`<b>Nuolaidos čia</b><ul>${ds.slice(0,8).map(d=>`<li>${esc(d.title)}${d.price?`, <b>${esc(d.price)}</b>`:''}</li>`).join('')}</ul>`:'';
  $('show').showModal();$('show').scrollTop=0;navigator.wakeLock?.request('screen').then(l=>{if($('show').open)lock=l;else l.release()}).catch(()=>{});put(new Map(items).set(id,{...c,used:Date.now()}),true)}
+// Kuponai
+const kWhen=c=>c.done?'Panaudotas':!c.until?'Galiojimas nenurodytas':when(c.until);
+function kRow(c){const v=c.value||'Kuponas',n=c.until?days(c.until):99,off=c.done||n<0,[b,f]=COLS[c.color]||COLS[0];return`<button class="cp${off?' off':''}" data-k="${esc(c.id)}"><div class="cv${v.length>6?' l':''}" style="background:${b};color:${f}">${esc(v)}</div><div class="ct"><b>${esc(c.name)}</b><span class="${!off&&n<=14?'soon':'mut'}">${esc(kWhen(c))}</span>${c.note?`<span class="mut">${esc(c.note.length>70?c.note.slice(0,69)+'…':c.note)}</span>`:''}</div></button>`}
+function drawK(l){const q=norm($('kq').value),hit=l.filter(c=>norm(c.name+(c.note||'')+(c.value||'')).includes(q)),isOff=c=>c.done||c.until&&c.until<today(),ok=hit.filter(c=>!isOff(c)).sort((a,b)=>(a.until||'9999').localeCompare(b.until||'9999')||(b.at||0)-(a.at||0)),old=hit.filter(isOff).sort((a,b)=>(b.m||0)-(a.m||0));
+ $('kq').hidden=l.length<4&&!q;$('noK').hidden=!!l.length;$('kN').hidden=!l.length||!!hit.length;$('cps').innerHTML=ok.map(kRow).join('');$('oldK').hidden=!old.length;$('oldK').firstElementChild.textContent=`Panaudoti ir pasibaigę (${old.length})`;$('oldKs').innerHTML=old.map(kRow).join('');if(q&&old.length)$('oldK').open=true}
 // Garantiniai čekiai
 let rp=[],editR=null,curR=null;const RN=[0,1,2,3];
 const addM=(d,n)=>{const[y,m,x]=d.split('-').map(Number),l=new Date(Date.UTC(y,m-1+n+1,0)).getUTCDate();return new Date(Date.UTC(y,m-1+n,Math.min(x,l))).toISOString().slice(0,10)};
@@ -2606,16 +2624,17 @@ function formR(id){editR=id;const r=items.get(id)||{g:'24',date:today()},me=rp=R
 function cols(){$('cols').innerHTML=COLS.map(([b],i)=>`<button type="button" data-c="${i}" aria-label="Spalva ${i+1}" aria-pressed="${i===color}" style="background:${b}"></button>`).join('')}
 let ph=[null,null],busy=false;
 // Jei kortelės nuotraukoje yra tinkamas kodas, numeris užpildomas pats, o kodas rodomas ant nuotraukos.
-async function findCode(src){if($('cV').value.trim())return;const me=ph;$('scMsg').textContent='Ieškau kodo nuotraukoje…';await new Promise(r=>setTimeout(r,30));let r=null;try{await lib();r=await deep(src)}catch(x){}if(me!==ph||$('cV').value.trim())return;if(r)gotCode(r);else $('scMsg').textContent='Nuotraukoje kodo nėra. Jei jis kitoje pusėje, spausk „Nuskaityti kortelės kodą“.'}
-function drawPh(){$('phs').innerHTML=ph.map((u,n)=>u?`<div><img src="${esc(u)}" alt="${n?'Kita pusė':'Priekis'}"><button type="button" class="x" data-cr="${n}">Apkirpti</button><button type="button" class="x" data-rm="${n}">Pašalinti</button></div>`:`<button type="button" class="shot" id="ph${n}" data-n="${n}">${n?'Fotografuoti kitą pusę':'Fotografuoti kortelę'}</button>`).join('')}
+async function findCode(src){if($('cV').value.trim())return;const me=ph;$('scMsg').textContent='Ieškau kodo nuotraukoje…';await new Promise(r=>setTimeout(r,30));let r=null;try{await lib();r=await deep(src)}catch(x){}if(me!==ph||$('cV').value.trim())return;if(r)gotCode(r);else $('scMsg').textContent='Nuotraukoje kodo nėra. Jei jis kitoje pusėje, spausk „'+$('scan').textContent+'“.'}
+function drawPh(){$('phs').innerHTML=ph.map((u,n)=>u?`<div><img src="${esc(u)}" alt="${n?'Kita pusė':'Priekis'}"><button type="button" class="x" data-cr="${n}">Apkirpti</button><button type="button" class="x" data-rm="${n}">Pašalinti</button></div>`:`<button type="button" class="shot" id="ph${n}" data-n="${n}">${n?'Fotografuoti kitą pusę':isK?'Fotografuoti kuponą':'Fotografuoti kortelę'}</button>`).join('')}
 $('phs').onclick=async e=>{const k=e.target.closest('[data-cr]');if(k){const n=+k.dataset.cr,me=ph,i=new Image;i.src=ph[n];try{await i.decode()}catch(x){return}if(me===ph)openCam('photo',src=>{ph[n]=shrink(src);drawPh()},i);return}
- const b=e.target.closest('[data-rm]'),c=e.target.closest('[data-n]');if(b){ph[b.dataset.rm]=false;drawPh()}else if(c){const n=+c.dataset.n;openCam('photo',src=>{ph[n]=shrink(src);drawPh();$('cE').textContent='';findCode(src)})}};
-function formC(id){editC=id;const c=items.get(id)||{},me=ph=[null,null];drawPh();
+ const b=e.target.closest('[data-rm]'),c=e.target.closest('[data-n]');if(b){ph[b.dataset.rm]=false;drawPh()}else if(c){const n=+c.dataset.n;openCam(isK?'doc':'photo',src=>{ph[n]=shrink(src);drawPh();$('cE').textContent='';findCode(src)})}};
+let isK=false;
+function formC(id,kup){editC=id;const c=items.get(id)||{},me=ph=[null,null];isK=c.kind==='coupon'||!!kup;$('lbN').textContent=isK?'Pavadinimas':'Parduotuvė';$('cN').placeholder=isK?'pvz., knygyno dovanų kuponas':'';$('lbV').textContent=isK?'Kupono kodas (nebūtina)':'Kortelės numeris (nebūtina, jei yra nuotrauka)';$('scan').textContent=isK?'Nuskaityti kupono kodą':'Nuskaityti kortelės kodą';$('kF').hidden=!isK;$('kP').value=c.value||'';$('kU').value=c.until||'';drawPh();
  for(const n of[0,1])if(c['p'+n])getPh(id+':'+n).then(u=>{if(me===ph&&u&&ph[n]===null){ph[n]=u;drawPh();if(!c.num){const i=new Image;i.src=u;i.decode().then(()=>me===ph&&findCode(i)).catch(()=>{})}}});
- $('hC').textContent=id?'Keisti kortelę':'Nauja kortelė';$('cN').value=c.name||'';$('cV').value=c.num||'';$('cF').value=c.fmt||'';$('cO').value=c.note||'';color=c.color??all('card').length%COLS.length;$('rmC').hidden=!id;$('scMsg').textContent=$('cE').textContent='';cols();preview();$('dC').showModal()}
+ $('hC').textContent=isK?id?'Keisti kuponą':'Naujas kuponas':id?'Keisti kortelę':'Nauja kortelė';$('cN').value=c.name||'';$('cV').value=c.num||'';$('cF').value=c.fmt||'';$('cO').value=c.note||'';color=c.color??all(isK?'coupon':'card').length%COLS.length;$('rmC').hidden=!id;$('scMsg').textContent=$('cE').textContent='';cols();preview();$('dC').showModal();$('dC').scrollTop=0}
 function formD(id,st){editD=id;const d=items.get(id)||{};$('hD').textContent=id?'Keisti nuolaidą':'Nauja nuolaida';for(const[k,f]of Object.entries({dS:'store',dT:'title',dP:'price',dO:'old',dU:'until',dK:'code',dN:'note',dG:'cat',dB:'sub',dA:'addr',dW:'url'}))$(k).value=d[f]||'';if(!id){$('dS').value=st||(dcat?'':filt);if(!st){$('dG').value=dcat;$('dB').value=dcat?filt:''}}$('dD').showModal()}
 
-for(const t of'CDR')$('t'+t).onclick=()=>{tab=t;draw()};
+for(const t of'CDRK')$('t'+t).onclick=()=>{tab=t;draw()};
 $('q').oninput=$('rq').oninput=draw;$('addR').onclick=()=>formR(null);$('rG').onchange=recU;
 $('vR').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)showR(b.dataset.r)});
 $('vPh').onclick=e=>{if(e.target.tagName==='IMG')e.target.classList.toggle('z')};
@@ -2638,18 +2657,21 @@ $('cols').onclick=e=>{const b=e.target.closest('[data-c]');if(b){color=+b.datase
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
 $('code').onclick=()=>{$('big').hidden=false;$('big').focus()};$('big').onclick=()=>{$('big').hidden=true;$('code').focus()};
 $('show').oncancel=e=>{if(!$('big').hidden){e.preventDefault();$('big').hidden=true}};
-$('show').onclose=()=>{if($('show').open)return;lock?.release().catch(()=>{});lock=null;draw()};$('adP').onclick=()=>{const id=cur,n=items.get(id).p0?1:0;$('show').close();openCam('photo',async src=>{const c=items.get(id);if(!c||c.kind!=='card')return;try{await photos('readwrite',o=>o.put(shrink(src),id+':'+n));save(id,{...items.get(id),['p'+n]:Date.now()});show(id)}catch(x){toast('Nuotraukos išsaugoti nepavyko. Gali trūkti vietos telefone.')}})};
+$('show').onclose=()=>{if($('show').open)return;lock?.release().catch(()=>{});lock=null;draw()};$('adP').onclick=()=>{const id=cur,n=items.get(id).p0?1:0;$('show').close();isK=items.get(id).kind==='coupon';openCam(isK?'doc':'photo',async src=>{const c=items.get(id);if(!c||!['card','coupon'].includes(c.kind))return;try{await photos('readwrite',o=>o.put(shrink(src),id+':'+n));save(id,{...items.get(id),['p'+n]:Date.now()});show(id)}catch(x){toast('Nuotraukos išsaugoti nepavyko. Gali trūkti vietos telefone.')}})};
 $('edC').onclick=()=>{$('show').close();formC(cur)};
 $('cpy').onclick=async e=>{try{await navigator.clipboard.writeText(items.get(cur).num);e.target.textContent='Nukopijuota'}catch(x){e.target.textContent='Nepavyko'}setTimeout(()=>$('cpy').textContent='Kopijuoti numerį',2000)};
-$('rmC').onclick=()=>{$('dC').close();del([editC],'Kortelė ištrinta')};
+$('addK').onclick=()=>formC(null,true);$('kq').oninput=draw;
+$('vK').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)show(b.dataset.k)});
+$('kDone').onclick=()=>{const c=items.get(cur),id=cur;$('show').close();if(save(id,{...c,done:c.done?0:1})&&!c.done)toast('Kuponas pažymėtas panaudotu',()=>save(id,{...items.get(id),done:0}))};
+$('rmC').onclick=()=>{$('dC').close();del([editC],isK?'Kuponas ištrintas':'Kortelė ištrinta')};
 $('toast').lastChild.onclick=()=>{$('toast').hidden=true;undo&&undo()};
 $('fC').onsubmit=async e=>{e.preventDefault();if(busy)return;let v=$('cV').value.trim(),f=$('cF').value;const pics=[...ph],old=items.get(editC)||{};
- if(!v&&!pics.some((u,n)=>u||(u===null&&old['p'+n]))){$('cE').textContent='Pridėk kortelės nuotrauką arba įrašyk numerį.';return}
+ if(!isK&&!v&&!pics.some((u,n)=>u||(u===null&&old['p'+n]))){$('cE').textContent='Pridėk kortelės nuotrauką arba įrašyk numerį.';return}
  if(v){if(f!=='QR'&&/^[\d\s-]+$/.test(v))v=v.replace(/[\s-]/g,'');f=f||auto(v);
   try{paint(document.createElement('div'),v,f)}catch(x){$('cE').textContent='Šis numeris netinka pasirinktam kodo tipui. Pasirink „Parinkti automatiškai“.';return}}
- const id=editC||nid('c'),o={...(items.get(id)||{at:Date.now()})};busy=true;
+ const id=editC||nid(isK?'k':'c'),o={...(items.get(id)||{at:Date.now()})};busy=true;
  try{if(pics.some(u=>u!==null))await photos('readwrite',s=>{pics.forEach((u,n)=>{if(u===null)return;if(u)s.put(u,id+':'+n);else s.delete(id+':'+n);o['p'+n]=u?Date.now():0})});
-  if(save(id,{...o,kind:'card',name:$('cN').value.trim(),num:v,fmt:v?f:'',color,note:$('cO').value.trim()}))$('dC').close()}
+  if(save(id,{...o,...(isK?{kind:'coupon',value:$('kP').value.trim(),until:$('kU').value}:{kind:'card'}),name:$('cN').value.trim(),num:v,fmt:v?f:'',color,note:$('cO').value.trim()}))$('dC').close()}
  catch(x){$('cE').textContent='Nuotraukos išsaugoti nepavyko. Gali trūkti vietos telefone.'}
  busy=false};
 $('fD').onsubmit=async e=>{e.preventDefault();const g=i=>$(i).value.trim(),o=items.get(editD)||{at:Date.now()};if(await save(editD||nid('d'),{...o,kind:'deal',store:g('dS'),title:g('dT'),price:g('dP'),old:g('dO'),until:g('dU'),code:g('dK'),note:g('dN'),cat:g('dG'),sub:g('dB'),addr:g('dA'),url:g('dW')}))$('dD').close()};
@@ -2665,17 +2687,17 @@ function preview(){let v=$('cV').value.trim(),f=$('cF').value;if(f!=='QR'&&/^[\d
 $('cV').oninput=$('cF').onchange=preview;
 function part(src,x,y,q){const W=src.naturalWidth||src.width,H=src.naturalHeight||src.height,c=document.createElement('canvas'),w=W*q,h=H*q,k=Math.max(1,Math.min(3,1400/w));c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(src,x*W,y*H,w,h,0,0,c.width,c.height);return c}
 async function deep(src){let r=await decode(src);if(r)return r;for(const y of[0,.25,.5])for(const x of[0,.25,.5])if(r=await decode(part(src,x,y,.5)))return r;return null}
-const gotCode=r=>{$('cV').value=r.text;$('cF').value=r.fmt;preview();$('cE').textContent='';$('scMsg').textContent='Kodas nuskaitytas ir bus rodomas ant kortelės nuotraukos. Palygink numerį su kortele.'};
+const gotCode=r=>{$('cV').value=r.text;$('cF').value=r.fmt;preview();$('cE').textContent='';$('scMsg').textContent=isK?'Kodas nuskaitytas. Palygink jį su kuponu.':'Kodas nuskaitytas ir bus rodomas ant kortelės nuotraukos. Palygink numerį su kortele.'};
 $('scan').onclick=()=>{$('scMsg').textContent='';openCam('scan',async src=>{$('scMsg').textContent='Skaitau kodą…';await new Promise(r=>setTimeout(r,30));let r=null;try{await lib();r=await deep(src)}catch(x){}
  if(r)return gotCode(r);
- if(!ph[0]){ph[0]=shrink(src);drawPh();$('scMsg').textContent='Kodo neradau, todėl pridėjau kortelės nuotrauką. Jei kodas yra, bandyk iš arčiau ir be atspindžių.'}else $('scMsg').textContent='Kodo neradau. Bandyk iš arčiau, be atspindžių, arba įrašyk numerį.'})};
+ if(!ph[0]){ph[0]=shrink(src);drawPh();$('scMsg').textContent='Kodo neradau, todėl pridėjau nuotrauką. Jei kodas yra, bandyk iš arčiau ir be atspindžių.'}else $('scMsg').textContent='Kodo neradau. Bandyk iš arčiau, be atspindžių, arba įrašyk numerį.'})};
 
 // Kamera su kortelės formos rėmeliu: išsaugoma tik tai, kas rėmelyje.
 let cam=null;
 const stopCam=c=>c?.stream?.getTracks().forEach(t=>t.stop());
-async function openCam(mode,done,im){const me=cam={mode,done,stream:null};$('cam').className='';$('snapB').textContent='';$('snapB').setAttribute('aria-label','Fotografuoti');$('vid').hidden=false;$('fr').className=mode==='doc'?'d':'';$('snapB').disabled=true;$('tor').hidden=true;$('rot').hidden=mode==='doc';$('camT').textContent='Jungiu kamerą…';$('cam').showModal();if(im)return crop(me,im);
+async function openCam(mode,done,im){const me=cam={mode,done,stream:null};$('cam').className='';$('snapB').textContent='';$('snapB').setAttribute('aria-label','Fotografuoti');$('vid').hidden=false;$('fr').className=mode==='doc'?'d':'';$('snapB').disabled=true;$('tor').hidden=true;$('rot').hidden=false;$('camT').textContent='Jungiu kamerą…';$('cam').showModal();if(im)return crop(me,im);
  try{const st=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:2560},height:{ideal:1440}}});me.stream=st;if(cam!==me||me.im)return stopCam(me);
-  const v=$('vid');v.srcObject=st;await v.play();if(cam!==me||me.im)return;$('snapB').disabled=false;$('camT').textContent=mode==='scan'?'Įtalpink kortelės pusę su kodu į rėmelį. Kodas nusiskaitys pats.':mode==='doc'?'Įtalpink čekį į rėmelį. Ilgą čekį fotografuok dalimis.':'Įtalpink kortelę į rėmelį ir fotografuok';
+  const v=$('vid');v.srcObject=st;await v.play();if(cam!==me||me.im)return;$('snapB').disabled=false;$('camT').textContent=mode==='scan'?'Įtalpink kodą į rėmelį. Jis nusiskaitys pats.':mode==='doc'?isK&&$('dC').open?'Įtalpink kuponą į rėmelį ir fotografuok':'Įtalpink čekį į rėmelį. Ilgą čekį fotografuok dalimis.':'Įtalpink kortelę į rėmelį ir fotografuok';
   const t=st.getVideoTracks()[0];$('tor').hidden=!t.getCapabilities?.().torch;me.torch=false;if(mode==='scan')watchCode(me)}
  catch(x){if(cam!==me||me.im)return;stopCam(me);$('rot').hidden=true;$('camT').textContent=x?.name==='NotAllowedError'?'Kamera neleidžiama. Leisk ją telefono nustatymuose arba rinkis „Iš galerijos“.':'Kameros atidaryti nepavyko. Rinkis „Iš galerijos“.'}}
 function grab(pad){const f=$('fr').getBoundingClientRect(),v=cam.im||$('vid'),b=v.getBoundingClientRect(),W=v.naturalWidth||v.videoWidth,H=v.naturalHeight||v.videoHeight,k=Math.max(b.width/W,b.height/H),ox=b.left+(b.width-W*k)/2,oy=b.top+(b.height-H*k)/2,p=f.width*pad;
@@ -2695,8 +2717,8 @@ CM.addEventListener('wheel',e=>{if(cam?.im){e.preventDefault();zoom(Math.exp(-e.
 addEventListener('resize',()=>{if(cam?.im)place()});
 async function watchCode(me){try{await lib()}catch(x){return}while(cam===me&&!me.im){if($('vid').videoWidth&&!document.hidden){let r=null;try{r=await decode(grab(.03),1400)}catch(x){}if(cam!==me||me.im)return;if(r){$('cam').close();gotCode(r);navigator.vibrate?.(60);return}}await new Promise(r=>setTimeout(r,250))}}
 $('snapB').onclick=()=>{const me=cam;if(!me||!(me.im||$('vid').videoWidth))return;const c=grab(.01);$('cam').close();me.done(c)};
-$('gal').onchange=async e=>{const me=cam,f=e.target.files[0];e.target.value='';if(!f||!me)return;try{const i=await img(f);if(cam!==me)return;if(me.mode==='doc'){$('cam').close();me.done(i);return}if(me.mode==='scan'){$('camT').textContent='Skaitau kodą…';await new Promise(r=>setTimeout(r,30));let r=null;try{await lib();r=await deep(i)}catch(x){}if(cam!==me)return;if(r){$('cam').close();gotCode(r);return}}crop(me,i)}catch(x){$('camT').textContent='Nuotraukos atidaryti nepavyko. Bandyk JPG arba PNG.'}};
-$('rot').onclick=()=>{$('fr').classList.toggle('v');if(cam?.im)place()};
+$('gal').onchange=async e=>{const me=cam,f=e.target.files[0];e.target.value='';if(!f||!me)return;try{const i=await img(f);if(cam!==me)return;if(me.mode==='doc'){$('cam').close();me.done(i);return}if(me.mode==='scan'){$('camT').textContent='Skaitau kodą…';await new Promise(r=>setTimeout(r,30));let r=null;try{await lib();r=await deep(i)}catch(x){}if(cam!==me)return;if(isK&&!ph[0]){ph[0]=shrink(i);drawPh()}if(r){$('cam').close();gotCode(r);return}if(isK){$('cam').close();$('scMsg').textContent='Kodo neradau, bet nuotrauką pridėjau.';return}}crop(me,i)}catch(x){$('camT').textContent='Nuotraukos atidaryti nepavyko. Bandyk JPG arba PNG.'}};
+$('rot').onclick=()=>{$('fr').classList.toggle(cam?.mode==='doc'?'d':'v');if(cam?.im)place()};
 $('tor').onclick=()=>{const me=cam;me?.stream?.getVideoTracks()[0].applyConstraints({advanced:[{torch:me.torch=!me.torch}]}).catch(()=>{})};
 $('cam').onclose=()=>{stopCam(cam);cam?.im?.remove();cam=null;$('vid').srcObject=null};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&cam?.stream)$('cam').close()});
@@ -2707,12 +2729,12 @@ $('links').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;const i
 $('fL').onsubmit=e=>{e.preventDefault();const u=$('lU').value.trim();if(!/^https?:\/\//.test(u)){$('lE').textContent='Adresas turi prasidėti https://';return}if(save(editL||nid('s'),{kind:'shop',name:$('lN').value.trim(),url:u,sc:$('lC').value.trim()}))$('dL').close()};
 $('rmL').onclick=()=>{const i=editL,o=items.get(i),l=Object.fromEntries(links())[i];$('dL').close();if(save(i,{...l,kind:'shop',off:1}))toast('Nuoroda pašalinta',()=>{const m=new Map(items);o?m.set(i,o):m.delete(i);put(m)})};
 
-$('exp').onclick=async()=>{const pics={};for(const c of[...all('card'),...all('receipt')])for(const n of RN)if(c['p'+n]){const u=await getPh(c.id+':'+n);if(u)pics[c.id+':'+n]=u}
+$('exp').onclick=async()=>{const pics={};for(const c of[...all('card'),...all('receipt'),...all('coupon')])for(const n of RN)if(c['p'+n]){const u=await getPh(c.id+':'+n);if(u)pics[c.id+':'+n]=u}
  const f=new File([JSON.stringify({app:KEY,items:[...items].filter(([,v])=>v.kind!=='del'),photos:pics},null,1)],`nuolaidu-pinigine-${today()}.json`,{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
 const isD=x=>/^\d{4}-\d\d-\d\d$/.test(x);
-function clean(i,v){if(typeof i!=='string'||!v||!['card','deal','shop','receipt','del'].includes(v.kind))return null;const o={};for(const[k,x]of Object.entries(v))if(['string','number'].includes(typeof x))o[k]=x;
- if(o.kind==='shop'&&!/^https?:\/\//.test(o.url)||o.kind==='card'&&!(o.name&&(o.num||o.p0||o.p1))||o.kind==='deal'&&!(o.store&&o.title)||o.kind==='receipt'&&!(o.title&&isD(o.date)))return null;if(o.until&&!isD(o.until))o.until='';return o}
+function clean(i,v){if(typeof i!=='string'||!v||!['card','deal','shop','receipt','coupon','del'].includes(v.kind))return null;const o={};for(const[k,x]of Object.entries(v))if(['string','number'].includes(typeof x))o[k]=x;
+ if(o.kind==='shop'&&!/^https?:\/\//.test(o.url)||o.kind==='card'&&!(o.name&&(o.num||o.p0||o.p1))||o.kind==='coupon'&&!o.name||o.kind==='deal'&&!(o.store&&o.title)||o.kind==='receipt'&&!(o.title&&isD(o.date)))return null;if(o.until&&!isD(o.until))o.until='';return o}
 // Kol atidarytas failų langas, appsas neturi persikrauti, nes pasirinktas failas dingtų.
 let picking=0;document.addEventListener('click',e=>{if(e.target.matches?.('input[type=file]'))picking=Date.now()},true);
 document.addEventListener('change',e=>{if(e.target.matches?.('input[type=file]'))picking=0},true);document.addEventListener('cancel',e=>{if(e.target.matches?.('input[type=file]'))picking=0},true);
@@ -2720,11 +2742,11 @@ let iGo=null;const told=(t,x,go)=>{$('iT').textContent=t;$('iX').textContent=x;i
 $('iG').onclick=()=>{$('dI').close();iGo?.();draw();scrollTo(0,0)};
 $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;let d;
  try{d=JSON.parse((await f.text()).replace(/^\uFEFF/,''));if(d.app!==KEY||!Array.isArray(d.items))throw 0}catch(x){e.target.value='';told('Failas netinka',`„${f.name}“ nėra šio appso failas. Reikia failo, kurio pavadinimas baigiasi .json.`);return}
- try{const m=new Map(items),c={card:0,deal:0,receipt:0,shop:0},cat=new Set;for(const[i,v]of d.items){const o=clean(i,v);if(o&&o.kind!=='del'){m.set(i,o);c[o.kind]++;if(o.kind==='deal')cat.add(o.cat||'')}}
+ try{const m=new Map(items),c={card:0,deal:0,receipt:0,coupon:0,shop:0},cat=new Set;for(const[i,v]of d.items){const o=clean(i,v);if(o&&o.kind!=='del'){m.set(i,o);c[o.kind]++;if(o.kind==='deal')cat.add(o.cat||'')}}
   const pics=Object.entries(d.photos||{}).filter(([k,u])=>/^.+:[0-3]$/.test(k)&&m.has(k.slice(0,-2))&&typeof u==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(u));if(pics.length)await photos('readwrite',o=>{for(const[k,u]of pics)o.put(u,k)});
   if(!put(m)){told('Įkelti nepavyko','Naršyklė neleidžia saugoti duomenų arba trūksta vietos.');return}
-  const x=[c.card&&pl(c.card,'kortelė','kortelės','kortelių'),c.deal&&pl(c.deal,'nuolaida','nuolaidos','nuolaidų'),c.receipt&&pl(c.receipt,'čekis','čekiai','čekių'),c.shop&&pl(c.shop,'nuoroda','nuorodos','nuorodų')].filter(Boolean).join(', ');
-  if(!x)told('Failas tuščias','Jame nėra nei kortelių, nei nuolaidų, nei čekių.');else told('Įkelta',x+'.',()=>{tab=c.card?'C':c.deal?'D':c.receipt?'R':'D';if(tab==='D'){filt='';$('dq').value='';dcat=cat.size===1?[...cat][0]:''}})}
+  const x=[c.card&&pl(c.card,'kortelė','kortelės','kortelių'),c.deal&&pl(c.deal,'nuolaida','nuolaidos','nuolaidų'),c.receipt&&pl(c.receipt,'čekis','čekiai','čekių'),c.coupon&&pl(c.coupon,'kuponas','kuponai','kuponų'),c.shop&&pl(c.shop,'nuoroda','nuorodos','nuorodų')].filter(Boolean).join(', ');
+  if(!x)told('Failas tuščias','Jame nėra jokių įrašų.');else told('Įkelta',x+'.',()=>{tab=c.card?'C':c.deal?'D':c.receipt?'R':c.coupon?'K':'D';if(tab==='D'){filt='';$('dq').value='';dcat=cat.size===1?[...cat][0]:''}})}
  catch(x){told('Įkelti nepavyko','Gali trūkti vietos telefone. Klaida: '+(x?.message||x))}finally{e.target.value=''}};
 
 // Sinchronizavimas per privačią „GitHub“ repozitoriją: data.json – įrašai, photos/ – nuotraukos.
@@ -2739,7 +2761,7 @@ function syDraw(){const on=!!sy.token,t=sy.at?new Date(sy.at).toLocaleString('lt
  const m=syBusy?syMsg||'Sinchronizuojama…':syErr||(t?'Suvienodinta '+t:'');$('syS').hidden=!on;$('syS').className=$('yI').className=syErr&&!syBusy?'err':'';$('syS').textContent=$('yI').textContent=m;$('setE').textContent=on&&syErr&&!syBusy?'· nepavyko sinchronizuoti':'';$('fY').hidden=on;$('yOn').hidden=!on;$('yW').textContent=sy.repo||'';$('yNow').disabled=syBusy}
 const b64=t=>{const u=new TextEncoder().encode(t);let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(r)};
 const toUrl=b=>new Promise((r,j)=>{const f=new FileReader;f.onload=()=>r(f.result);f.onerror=j;f.readAsDataURL(new Blob([b],{type:'image/jpeg'}))});
-const picList=()=>[...items].filter(([i,v])=>['card','receipt'].includes(v.kind)&&/^[a-z0-9]+$/i.test(i)).flatMap(([i,v])=>RN.filter(n=>v['p'+n]).map(n=>({i,n,k:i+':'+n,v:Number(v['p'+n]),path:`photos/${i}_${n}_${Number(v['p'+n])}.jpg`})));
+const picList=()=>[...items].filter(([i,v])=>['card','receipt','coupon'].includes(v.kind)&&/^[a-z0-9]+$/i.test(i)).flatMap(([i,v])=>RN.filter(n=>v['p'+n]).map(n=>({i,n,k:i+':'+n,v:Number(v['p'+n]),path:`photos/${i}_${n}_${Number(v['p'+n])}.jpg`})));
 function merge(remote){const m=new Map(items),need={...sy.need},odd=[];for(const e of remote){const[i,v]=Array.isArray(e)?e:[],r=clean(i,v);if(!r){odd.push(e);continue}const l=m.get(i);if(l){const a=l.m||0,b=r.m||0,{used,...x}=l;if(a>b||(a===b&&JSON.stringify(x)>=JSON.stringify(r)))continue;if(used)r.used=used}
   for(const n of RN)if(r['p'+n]&&r['p'+n]!==l?.['p'+n])need[i+':'+n]=Number(r['p'+n]);m.set(i,r)}
  sy.need=need;sySave();if(!put(m,true))throw Error('vieta');
@@ -2797,7 +2819,7 @@ async function oldPics(){for(const c of all('card'))for(const n of[0,1]){const v
   const o=items.get(c.id);if(!o||o.kind!=='card'||o.num||o['p'+n]!==v)break;const ok=r&&['EAN13','EAN8','UPC','CODE128','CODE39','QR'].includes(r.fmt);save(c.id,{...o,['s'+n]:v,...(ok?{num:r.text,fmt:r.fmt}:{})});if(ok){toast(`${o.name}: nuotraukoje radau kodą. Palygink numerį su kortele.`);break}}}
 setTimeout(oldPics,1500);
 // Jei svetainėje yra naujesnė versija, appsas persikrauna pats.
-const VER=22;
+const VER=23;
 async function fresh(){try{const{v}=await(await fetch('version.json',{cache:'no-store'})).json();if(!(v>VER)||document.querySelector('dialog[open]')||syBusy||Date.now()-picking<3e5)return;const k='nuol-v'+v;if(Date.now()-Number(sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());location.reload()}catch(e){}}
 fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
