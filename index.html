@@ -31,12 +31,9 @@ button.x{border-color:transparent;color:var(--mut);padding-inline:8px;font-weigh
 header{background:var(--top);color:var(--topink);padding:calc(20px + env(safe-area-inset-top)) 0 0}
 h1{font-size:clamp(32px,8vw,48px)}
 #sum{margin:4px 0 16px;font-weight:500}
-nav{display:flex;gap:4px}nav button{padding-inline:6px;flex:1;max-width:240px;border:0;border-radius:10px 10px 0 0;font-size:18px;color:inherit}
-nav button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 main{padding-block:16px 96px}
 </style>
-<header><div class="w"><h1>Nuolaidų piniginė</h1><p id="sum"></p>
-<nav><button id="tC" aria-pressed="true">Kortelės</button><button id="tD" aria-pressed="false">Nuolaidos</button><button id="tR" aria-pressed="false">Čekiai</button><button id="tK" aria-pressed="false">Kuponai</button></nav></div></header>
+<header><div class="w"><h1>Nuolaidų piniginė</h1><p id="sum"></p></div></header>
 <main class="w">
 <style>
 #cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;margin-top:16px}
@@ -97,7 +94,7 @@ body.sand{--soft:#f6ecd61c}body.sand .tag{background:#efe5d0;color:#2b2518}.fold
 #vPh>div{overflow:auto;border-radius:10px;margin-top:12px;background:var(--soft);max-height:75dvh}#vPh img{width:100%;display:block;cursor:zoom-in}#vPh img.z{width:230%;max-width:none;cursor:zoom-out}
 #vI{margin:0}#vI dt{color:var(--mut);font-size:14px}#vI dd{margin:0 0 8px;font-weight:600;overflow-wrap:anywhere}
 </style>
-<style>nav button{font-size:clamp(14.5px,4.3vw,18px);padding-inline:3px}
+<style>
 .cp{display:grid;grid-template-columns:104px minmax(0,1fr);width:100%;padding:0;margin-top:12px;border:0;border-radius:14px;background:var(--soft);text-align:start;overflow:hidden;position:relative;font-weight:400}
 .cp .cv{display:grid;place-content:center;text-align:center;padding:14px 8px;min-height:88px;font:700 26px/1.05 "Barlow Condensed","Arial Narrow",sans-serif;overflow-wrap:anywhere}.cp .cv.l{font-size:19px}
 .cp .ct{padding:14px 16px;border-left:2px dashed var(--bg)}.cp .ct b{display:block;font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cp .ct span{display:block;font-size:15px}
@@ -121,7 +118,7 @@ body.sand{--soft:#f6ecd61c}body.sand .tag{background:#efe5d0;color:#2b2518}.fold
 #set[open]{padding-bottom:12px}#syS{margin:0 0 12px;color:var(--mut)}#syS.err{color:var(--red)}#setN{margin:18px 0 0;font-size:14px}</style>
 <footer><details id="set"><summary>Nustatymai<span id="setE" class="err"></span></summary>
 <p id="syS" role="status" hidden></p><label class="sw"><span>Kortelėje rodyti tik kodą<small>Išjungus rodomos ir kortelės nuotraukos</small></span><input type="checkbox" role="switch" id="oF"></label><div class="row"><button id="syB">Sinchronizavimas</button><button id="exp">Išsaugoti kopiją</button><label class="file" style="margin:0;font-size:16px;min-height:44px;padding-inline:14px"><input type="file" id="imp">Atkurti iš kopijos</label></div>
-<p class="mut" id="setN"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, kuponai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 25.</p>
+<p class="mut" id="setN"><span id="fT"></span> Atsarginėje kopijoje matomi kortelių numeriai, kuponai, čekiai ir nuotraukos, todėl laikyk ją saugiai. Versija 26.</p>
 </details></footer></main>
 <style>
 dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 24px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#000a}
@@ -236,9 +233,7 @@ form h2{font-size:27px!important;margin-bottom:10px!important}form label{margin-
 html{background:#17232b}body{background:none}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(130% 62% at 100% 0,#37786a 0,#2c5f5a 32%,#2c5f5a00 74%),linear-gradient(165deg,#20373d,#1a2a33 46%,#141f27)}
 h1,h2,.p,.card b,.cp .cv,#show h2{font-family:Barlow,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
-header{background:none;color:var(--ink);padding-top:calc(22px + env(safe-area-inset-top))}h1{font-size:clamp(28px,7.6vw,38px);line-height:1.15}#sum{color:var(--mut);font-weight:400;margin:2px 0 16px}
-header nav{gap:0;padding:4px;border:1px solid var(--line);border-radius:14px;background:#ffffff0d}
-header nav button{max-width:none;min-height:40px;border-radius:10px;font-weight:500;color:var(--mut);font-size:clamp(14px,4vw,17px);padding-block:6px}header nav button[aria-pressed=true]{background:#ffffff2b;color:#fff;font-weight:600;box-shadow:inset 0 1px #ffffff22}
+header{background:none;color:var(--ink);padding-top:calc(22px + env(safe-area-inset-top))}h1{font-size:clamp(28px,7.6vw,38px);line-height:1.15}#sum{color:var(--mut);font-weight:400;margin:2px 0 4px}
 main{padding-block:14px calc(110px + env(safe-area-inset-bottom))}
 button{border-radius:12px;border-width:1px;border-color:var(--edge)}button.x{border-color:transparent}
 main button:not(.x):not(.card):not(.cp):not(.rc):not(.fold){background:var(--glass)}
@@ -2599,7 +2594,7 @@ function dealRow(d){const p=d.price||'Akcija',n=d.until?days(d.until):99,u=/^htt
 return`<article class="deal"><div class="tag"><div class="p ${p.length>7?'l':''}">${esc(p)}</div>${d.old?`<s>${esc(d.old)}</s>`:''}</div><div><h2>${esc(d.title)}</h2><p>${esc(d.cat?(d.title===d.store?'':d.store+' · ')+(d.sub||d.cat):d.store)}${d.until?` · <span class="${n<=2?'soon':'mut'}">${esc(when(d.until))}</span>`:d.cat?'':' · <span class="mut">Terminas nenurodytas</span>'}</p>${d.note?`<p class="mut">${esc(d.note)}</p>`:''}${d.addr?`<p>${esc(d.addr)}</p>`:''}${d.code?`<button class="cd" data-a="code" data-i="${esc(d.id)}">Kodas <code>${esc(d.code)}</code></button>`:''}<div class="row">${all('card').some(c=>same(c.name,d.store))?`<button class="x" data-a="card" data-i="${esc(d.id)}">Kortelė</button>`:''}${u?`<a class="mut" style="padding:10px 8px" href="${esc(u)}" target="_blank" rel="noopener">${d.cat?'Svetainė':'Šaltinis'}</a>`:''}<button class="x" data-a="edit" data-i="${esc(d.id)}">Keisti</button><button class="x" data-a="del" data-i="${esc(d.id)}">Ištrinti</button></div></div></article>`}
 function draw(){
  const cs=all('card').sort((a,b)=>(b.used||b.at||0)-(a.used||a.at||0)),ds=live(),old=all('deal').filter(d=>d.until&&d.until<today());
- for(const t of'CDRK'){$('v'+t).hidden=t!==tab;for(const e of[$('t'+t),$('b'+t)])e.setAttribute('aria-pressed',t===tab)}
+ for(const t of'CDRK'){$('v'+t).hidden=t!==tab;$('b'+t).setAttribute('aria-pressed',t===tab)}
  if(!ready)return;
  const rs=all('receipt'),ks=all('coupon'),kl=ks.filter(c=>!c.done&&(!c.until||c.until>=today())),soon=ds.filter(d=>d.until&&days(d.until)<=2).length+kl.filter(c=>c.until&&days(c.until)<=14).length;
  $('sum').textContent=pl(cs.length,'kortelė','kortelės','kortelių')+', '+pl(ds.length,'nuolaida','nuolaidos','nuolaidų')+(rs.length?', '+pl(rs.length,'čekis','čekiai','čekių'):'')+(kl.length?', '+pl(kl.length,'kuponas','kuponai','kuponų'):'')+(soon?`. Greitai baigiasi: ${soon}`:'');drawR(rs);drawK(ks);
@@ -2676,7 +2671,7 @@ function formC(id,kup){editC=id;const c=items.get(id)||{},me=ph=[null,null];isK=
  $('hC').textContent=isK?id?'Keisti kuponą':'Naujas kuponas':id?'Keisti kortelę':'Nauja kortelė';$('cN').value=c.name||'';$('cV').value=c.num||'';$('cF').value=c.fmt||'';$('cO').value=c.note||'';color=c.color??all(isK?'coupon':'card').length%6;$('rmC').hidden=!id;$('scMsg').textContent=$('cE').textContent='';cols();preview();acc('aC','Pastaba ir kodo tipas','cO');$('dC').showModal();$('dC').scrollTop=0}
 function formD(id,st){editD=id;const d=items.get(id)||{};$('hD').textContent=id?'Keisti nuolaidą':'Nauja nuolaida';for(const[k,f]of Object.entries({dS:'store',dT:'title',dP:'price',dO:'old',dU:'until',dK:'code',dN:'note',dG:'cat',dB:'sub',dA:'addr',dW:'url'}))$(k).value=d[f]||'';if(!id){$('dS').value=st||(dcat?'':filt);if(!st){$('dG').value=dcat;$('dB').value=dcat?filt:''}}acc('aD','Pastaba, adresas, kategorija ir kita','dO','dN','dA','dW','dG','dB');$('dD').showModal();$('dD').scrollTop=0}
 
-for(const t of'CDRK')$('t'+t).onclick=$('b'+t).onclick=()=>{const same=tab===t;tab=t;if(same&&t==='D'){dcat=filt='';$('dq').value=''}draw();scrollTo(0,0)};
+for(const t of'CDRK')$('b'+t).onclick=()=>{const same=tab===t;tab=t;if(same&&t==='D'){dcat=filt='';$('dq').value=''}draw();scrollTo(0,0)};
 $('q').oninput=$('rq').oninput=draw;$('addR').onclick=()=>formR(null);$('rG').onchange=recU;
 $('vR').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)showR(b.dataset.r)});
 $('vPh').onclick=e=>{if(e.target.tagName==='IMG')e.target.classList.toggle('z')};
@@ -2861,7 +2856,7 @@ async function oldPics(){for(const c of all('card'))for(const n of[0,1]){const v
   const o=items.get(c.id);if(!o||o.kind!=='card'||o.num||o['p'+n]!==v)break;const ok=r&&['EAN13','EAN8','UPC','CODE128','CODE39','QR'].includes(r.fmt);save(c.id,{...o,['s'+n]:v,...(ok?{num:r.text,fmt:r.fmt}:{})});if(ok){toast(`${o.name}: nuotraukoje radau kodą. Palygink numerį su kortele.`);break}}}
 setTimeout(oldPics,1500);
 // Jei svetainėje yra naujesnė versija, appsas persikrauna pats.
-const VER=25;
+const VER=26;
 async function fresh(){try{const{v}=await(await fetch('version.json',{cache:'no-store'})).json();if(!(v>VER)||document.querySelector('dialog[open]')||syBusy||Date.now()-picking<3e5)return;const k='nuol-v'+v;if(Date.now()-Number(sessionStorage.getItem(k)||0)<6e5)return;sessionStorage.setItem(k,Date.now());location.reload()}catch(e){}}
 fresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
